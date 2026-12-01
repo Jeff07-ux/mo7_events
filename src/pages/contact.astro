@@ -1,0 +1,63 @@
+---
+import Site from '../layouts/Site.astro';
+import Label from '../components/Label.astro';
+import { SITE } from '../data/site';
+import { SERVICES } from '../data/services';
+const field = 'w-full bg-obsidian/60 border border-ivory/20 rounded-[2px] px-4 py-3 text-sm text-ivory placeholder:text-ivory/40 focus:border-ivory focus:outline-none';
+---
+<Site title="Contact" description="Book MO7Events for your wedding or event in Marrakech: WhatsApp, phone, email and event brief.">
+  <section class="relative bg-burgundy text-ivory py-20 md:py-28 lg:py-32 overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0" style="background: linear-gradient(135deg, rgba(104,22,38,0.92) 0%, rgba(19,12,15,0.92) 60%, rgba(9,9,10,0.97) 100%);"></div>
+    <div class="relative editorial-container grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+      <div class="lg:col-span-6 space-y-8">
+        <Label num="07" parts={['Inquiries & Bookings', 'Marrakech & Worldwide']} />
+        <h1 class="type-hero text-ivory">LET'S CREATE SOMETHING <span class="text-crimson">WORTH REMEMBERING.</span></h1>
+        <p class="type-body text-ivory/80 max-w-lg">Tell us about your next event. We'll help you turn it into an unforgettable experience.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-obsidian">WhatsApp</a>
+          <a href={SITE.phoneHref} class="inline-flex items-center border border-ivory/35 bg-obsidian/35 text-ivory font-mono text-xs tracking-wider px-5 py-3.5 rounded-[2px] hover:border-ivory tabular-nums">{SITE.phone}</a>
+        </div>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-ivory/15">
+          <div><dt class="type-label text-ivory/65">Direct Email</dt><dd class="mt-1.5"><a href={`mailto:${SITE.email}`} class="hover:underline">{SITE.email}</a></dd></div>
+          <div><dt class="type-label text-ivory/65">Studio</dt><dd class="mt-1.5">{SITE.address}</dd><dd class="mt-1 text-sm text-ivory/70">Available across Morocco &amp; internationally</dd></div>
+          <div><dt class="type-label text-ivory/65">Social</dt><dd class="mt-1.5 flex gap-4"><a href={SITE.instagram} target="_blank" rel="noopener noreferrer" class="hover:underline">Instagram</a><a href={SITE.facebook} target="_blank" rel="noopener noreferrer" class="hover:underline">Facebook</a></dd></div>
+        </dl>
+      </div>
+
+      <form id="brief" class="lg:col-span-6 bg-obsidian/70 border border-ivory/15 rounded-[3px] p-6 md:p-8 space-y-5 self-start">
+        <div class="flex items-center justify-between type-label"><span class="text-ivory">Event Brief</span><span class="text-ivory/60">Direct Studio Response</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="space-y-2"><span class="type-label text-ivory/70">Your Name</span><input name="name" required autocomplete="name" placeholder="Full name" class={field} /></label>
+          <label class="space-y-2"><span class="type-label text-ivory/70">Service</span>
+            <select id="brief-service" name="service" class={field}>
+              {SERVICES.map((s) => <option value={s.name}>{s.name}</option>)}
+              <option value="Full Studio Package">Full Studio Package</option>
+            </select>
+          </label>
+          <label class="space-y-2"><span class="type-label text-ivory/70">Location</span><input name="location" placeholder="Marrakech or International" class={field} /></label>
+          <label class="space-y-2"><span class="type-label text-ivory/70">Target Date</span><input name="date" type="date" class={`${field} [color-scheme:dark]`} /></label>
+        </div>
+        <label class="block space-y-2"><span class="type-label text-ivory/70">Event Details</span><textarea name="details" rows="4" placeholder="Share your venue, guest count, or vision..." class={field}></textarea></label>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button type="submit" class="inline-flex items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-burgundy">Send via WhatsApp</button>
+          <button type="button" id="brief-email" class="inline-flex items-center gap-2 border border-ivory/35 text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:border-ivory">Send via Email</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <script define:vars={{ wa: SITE.whatsapp, email: SITE.email }}>
+    const form = document.getElementById('brief');
+    const pre = new URLSearchParams(location.search).get('service');
+    if (pre) document.getElementById('brief-service').value = pre;
+    const body = () => {
+      const f = new FormData(form);
+      return ['Hello MO7Events,', `Name: ${f.get('name')}`, `Service: ${f.get('service')}`, f.get('location') && `Location: ${f.get('location')}`, f.get('date') && `Date: ${f.get('date')}`, f.get('details') && `Details: ${f.get('details')}`].filter(Boolean).join('\n');
+    };
+    form.addEventListener('submit', (e) => { e.preventDefault(); window.open(`${wa}?text=${encodeURIComponent(body())}`, '_blank', 'noopener'); });
+    document.getElementById('brief-email').addEventListener('click', () => {
+      if (!form.reportValidity()) return;
+      location.href = `mailto:${email}?subject=${encodeURIComponent('Event inquiry')}&body=${encodeURIComponent(body())}`;
+    });
+  </script>
+</Site>

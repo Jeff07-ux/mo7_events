@@ -1,0 +1,1238 @@
+---
+// Original MO7Events one-page layout, ported to Astro.
+import '../original/index.css';
+import ReviewStrip from "../components/ReviewStrip.astro";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MO7Events — Event Photography, Film &amp; Production | Marrakech</title>
+    <meta
+      name="description"
+      content="MO7Events is a Marrakech-based event photography, filmmaking, interactive photo booth, and event production studio. Every moment deserves to be remembered."
+    />
+    <meta property="og:title" content="MO7Events — Event Photography, Film &amp; Production | Marrakech" />
+    <meta
+      property="og:description"
+      content="Photography, filmmaking, Magic Mirror &amp; 360° Video Booths, and extraordinary event experiences in Marrakech and worldwide."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+</head>
+  <body class="bg-obsidian text-ivory font-sans antialiased selection:bg-crimson selection:text-ivory">
+    <!-- NAVIGATION BAR (3-Zone Editorial Contract) -->
+    <header
+      id="site-header"
+      class="absolute top-0 left-0 right-0 z-40 border-b border-ivory/10"
+    >
+      <div class="editorial-container flex items-center justify-between gap-8 py-5">
+        <!-- Zone 1: Wordmark -->
+        <a
+          href="#home"
+          class="font-display font-semibold text-2xl md:text-[1.65rem] tracking-tight text-ivory whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-crimson"
+        >
+          MO7<span class="font-light text-crimson">Events</span>
+        </a>
+
+        <!-- Zone 2: Desktop Navigation Links -->
+        <nav
+          aria-label="Primary Navigation"
+          class="hidden md:flex items-center gap-7 lg:gap-9 text-[13px] font-medium tracking-wide text-ivory/85"
+        >
+          <a href="#home" class="hover:text-ivory hover:underline underline-offset-4 whitespace-nowrap shrink-0">Home</a>
+          <a href="/about/" class="hover:text-ivory hover:underline underline-offset-4 whitespace-nowrap shrink-0">About</a>
+          <a href="/services/" class="hover:text-ivory hover:underline underline-offset-4 whitespace-nowrap shrink-0">Services</a>
+          <a href="/portfolio/" class="hover:text-ivory hover:underline underline-offset-4 whitespace-nowrap shrink-0">Portfolio</a>
+          <a href="#contact" class="hover:text-ivory hover:underline underline-offset-4 whitespace-nowrap shrink-0">Contact</a>
+        </nav>
+
+        <!-- Zone 3: Primary Action + Mobile Trigger -->
+        <div class="flex items-center gap-4 shrink-0">
+          <a
+            href="#contact"
+            class="hidden md:inline-flex items-center justify-center bg-crimson text-ivory text-[12px] font-semibold tracking-[0.08em] uppercase px-5 py-2.5 rounded-[2px] hover:bg-burgundy whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+          >
+            Plan Your Event
+          </a>
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+            aria-label="Open navigation menu"
+            class="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] border border-ivory/25 bg-obsidian/70 text-ivory rounded-[2px] px-3"
+          >
+            <i data-lucide="menu" class="w-5 h-5" id="mobile-menu-icon-open"></i>
+            <i data-lucide="x" class="w-5 h-5 hidden" id="mobile-menu-icon-close"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Full-Width Navigation Panel -->
+      <div
+        id="mobile-nav-panel"
+        class="hidden md:hidden bg-obsidian border-t border-border-gray border-b border-border-gray"
+      >
+        <div class="editorial-container py-6 flex flex-col gap-1">
+          <a href="#home" class="mobile-nav-link py-3 border-b border-border-gray text-base font-medium text-ivory">Home</a>
+          <a href="/about/" class="mobile-nav-link py-3 border-b border-border-gray text-base font-medium text-ivory">About</a>
+          <a href="/services/" class="mobile-nav-link py-3 border-b border-border-gray text-base font-medium text-ivory">Services</a>
+          <a href="/portfolio/" class="mobile-nav-link py-3 border-b border-border-gray text-base font-medium text-ivory">Portfolio</a>
+          <a href="#contact" class="mobile-nav-link py-3 border-b border-border-gray text-base font-medium text-ivory">Contact</a>
+
+          <div class="pt-5 flex flex-col gap-4">
+            <a
+              href="#contact"
+              class="mobile-nav-link inline-flex items-center justify-center bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px]"
+            >
+              Plan Your Event
+            </a>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-stone pt-1">
+              <span>Marrakech, Morocco</span>
+              <a href="tel:+212672641794" class="text-ivory">+212 672 641 794</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- SECTION 01 — CINEMATIC HERO -->
+      <section
+        id="home"
+        class="relative min-h-svh flex flex-col justify-end bg-obsidian overflow-hidden"
+      >
+        <!-- Background Image Layer -->
+        <div class="absolute inset-0 z-0 media-frame rounded-none" style="position:absolute" data-asset-container="hero_main">
+          <img
+            data-asset="hero_main"
+            src="/media/2026/01.webp"
+            alt="Evening celebration atmosphere"
+            referrerpolicy="no-referrer"
+            fetchpriority="high"
+            class="w-full h-full object-cover object-center"
+          />
+          <!-- Hero film loop (muted). Paused for reduced-motion visitors; the image stays as poster. -->
+          <video
+            id="hero-video"
+            class="absolute inset-0 w-full h-full object-cover object-center"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="/media/2026/01.webp"
+            aria-hidden="true"
+          >
+            <source src="/media/video/hero.mp4" type="video/mp4" />
+          </video>
+          <div class="media-fallback-label absolute inset-0 items-center justify-center bg-charcoal text-stone font-mono text-xs tracking-widest uppercase">
+            MO7Events · Visual Archive
+          </div>
+          <!-- Measured Contrast Scrim -->
+          <div
+            aria-hidden="true"
+            class="absolute inset-0"
+            style="background: linear-gradient(180deg, rgba(9,9,10,0.62) 0%, rgba(9,9,10,0.34) 42%, rgba(9,9,10,0.88) 88%, #09090A 100%);"
+          ></div>
+        </div>
+
+        <!-- Hero Foreground Content -->
+        <div class="relative z-10 editorial-container w-full pt-36 pb-10 md:pb-16">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div class="lg:col-span-9">
+              <div class="flex flex-wrap items-center gap-3 type-label text-ivory/80 mb-5">
+                <span class="text-crimson font-medium">01</span>
+                <span aria-hidden="true">·</span>
+                <span>MARRAKECH · WORLDWIDE</span>
+                <span aria-hidden="true">·</span>
+                <span>VISUAL PRODUCTION STUDIO</span>
+              </div>
+
+              <h1 class="type-hero text-ivory">
+                EVERY MOMENT DESERVES<br />
+                <span class="font-light text-ivory/90">TO BE <span class="text-crimson font-semibold">REMEMBERED.</span></span>
+              </h1>
+
+              <p class="type-body text-ivory/85 max-w-xl mt-6">
+                Photography, filmmaking and extraordinary event experiences.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 mt-8">
+                <a
+                  href="#portfolio"
+                  class="inline-flex items-center gap-2.5 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-burgundy whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+                >
+                  <span>Discover Our Work</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </a>
+                <a
+                  href="#contact"
+                  class="inline-flex items-center gap-2.5 border border-ivory/35 bg-obsidian/45 text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:border-ivory whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+                >
+                  <span>Plan Your Event</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-3 flex lg:flex-col items-center lg:items-end justify-between gap-4 border-t lg:border-t-0 border-ivory/15 pt-5 lg:pt-0">
+              <div class="text-left lg:text-right">
+                <p class="type-label text-stone">Studio Ethos</p>
+                <p class="font-display font-normal text-lg text-ivory mt-1">
+                  Your event. Your memories. Our passion.
+                </p>
+                <a href="https://www.instagram.com/mo7events/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-2 type-label text-ivory/80 hover:text-ivory"><span class="text-crimson">55.9K</span> followers on Instagram</a>
+              </div>
+              <a
+                href="#about"
+                class="inline-flex items-center gap-2 type-label text-ivory/75 hover:text-ivory whitespace-nowrap"
+              >
+                <span>Scroll</span>
+                <i data-lucide="arrow-down" class="w-3.5 h-3.5 text-crimson"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <ReviewStrip />
+
+      <!-- SECTION 02 — BRAND INTRODUCTION (Warm Ivory Editorial Spread) -->
+      <section id="about" class="bg-ivory text-obsidian py-20 md:py-28 lg:py-32">
+        <div class="editorial-container">
+          <!-- Metadata Header Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-ivory-border">
+            <div class="flex items-center gap-3 type-label text-ivory-muted">
+              <span class="text-crimson font-medium">02</span>
+              <span aria-hidden="true">·</span>
+              <span>Brand Introduction</span>
+              <span aria-hidden="true">·</span>
+              <span>Editorial Perspective</span>
+            </div>
+            <div class="type-label text-ivory-muted">
+              Marrakech, Morocco · International Commissions
+            </div>
+          </div>
+
+          <!-- Large Editorial Headline -->
+          <div class="mt-10 md:mt-14 max-w-5xl">
+            <h2 class="type-section text-obsidian">
+              WE DON'T JUST DOCUMENT EVENTS. <span class="font-light text-crimson">WE PRESERVE THE FEELING.</span>
+            </h2>
+          </div>
+
+          <!-- Luxury Magazine Asymmetric Spread -->
+          <div class="mt-12 md:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <!-- Large Asymmetric Primary Photograph -->
+            <div class="lg:col-span-7">
+              <div class="media-frame media-frame--ivory aspect-[4/5] md:aspect-[5/4]" data-asset-container="intro_primary">
+                <img
+                  data-asset="intro_primary"
+                  src="/media/2026/23.webp"
+                  alt="Golden hour outdoor celebration venue"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="media-fallback-label absolute inset-0 items-center justify-center bg-ivory-border text-ivory-muted font-mono text-xs uppercase tracking-widest">
+                  Studio Ethos · Primary Frame
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-4 mt-3 type-label text-ivory-muted">
+                <span>Atmosphere &amp; Architecture</span>
+                <span>L’Oliveraie &amp; La Maison des Oliviers · 2026</span>
+              </div>
+            </div>
+
+            <!-- Offset Right Column: Secondary Image + Narrative -->
+            <div class="lg:col-span-5 lg:pt-14 flex flex-col justify-between gap-8">
+              <div class="media-frame media-frame--ivory aspect-[4/3]" data-asset-container="intro_secondary">
+                <img
+                  data-asset="intro_secondary"
+                  src="/media/2026/13.webp"
+                  alt="Candlelit dinner tablescape detail"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="media-fallback-label absolute inset-0 items-center justify-center bg-ivory-border text-ivory-muted font-mono text-xs uppercase tracking-widest">
+                  Detail &amp; Light
+                </div>
+              </div>
+
+              <div class="space-y-5">
+                <p class="type-body text-charcoal">
+                  Founded and led by photographer and filmmaker Mohssine Laghzazla, MO7Events is rooted in Marrakech and works across Morocco and international destinations. One studio unites photography, cinematic filmmaking, aerial drone coverage and interactive guest installations into a single cohesive vision.
+                </p>
+                <p class="type-body text-ivory-muted">
+                  From candlelit private receptions and large-scale concerts to corporate gatherings and curated brand experiences, every frame is composed to hold both architectural precision and genuine human emotion.
+                </p>
+              </div>
+
+              <div class="pt-6 border-t border-ivory-border flex flex-wrap items-center justify-between gap-4">
+                <p class="font-display font-medium text-xl text-obsidian">
+                  "Every moment deserves to be remembered."
+                </p>
+                <a
+                  href="/about/"
+                  class="inline-flex items-center gap-2 type-label text-crimson hover:text-burgundy whitespace-nowrap"
+                >
+                  <span>Our Story</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 03 — SERVICES (Three Distinct Editorial Compositions) -->
+      <section id="services" class="bg-obsidian text-ivory py-20 md:py-28 lg:py-32 border-t border-border-gray">
+        <div class="editorial-container">
+          <!-- Section Header -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-12 border-b border-border-gray items-end">
+            <div class="lg:col-span-7">
+              <div class="flex items-center gap-3 type-label text-stone mb-4">
+                <span class="text-crimson font-medium">03</span>
+                <span aria-hidden="true">·</span>
+                <span>Capabilities</span>
+                <span aria-hidden="true">·</span>
+                <span>Three Disciplines</span>
+              </div>
+              <h2 class="type-section text-ivory">
+                Crafted for Moments of <span class="font-light text-ivory/85">Scale &amp; Intimacy.</span>
+              </h2>
+            </div>
+            <div class="lg:col-span-5 lg:text-right">
+              <p class="type-body text-stone max-w-md lg:ml-auto">
+                Visual storytelling, interactive guest engagement, and end-to-end event production tailored for Marrakech and international venues.
+              </p>
+            </div>
+          </div>
+
+          <!-- SERVICE 01: PHOTOGRAPHY & FILM (60/40 Asymmetric Split) -->
+          <article class="py-16 md:py-24 border-b border-border-gray">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div class="lg:col-span-7">
+                <div class="media-frame aspect-[16/10]" data-asset-container="service_photography_film">
+                  <img
+                    data-asset="service_photography_film"
+                    src="/media/2026/30.webp"
+                    alt="Cinema camera operator filming an event"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                  <div class="media-fallback-label absolute inset-0 items-center justify-center bg-charcoal text-stone font-mono text-xs uppercase tracking-widest">
+                    01 · Photography &amp; Film
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 flex flex-col justify-between gap-6">
+                <div class="flex items-baseline gap-4">
+                  <span class="font-display font-semibold text-5xl md:text-6xl text-crimson leading-none tabular-nums">01</span>
+                  <span class="type-label text-stone">Visual Storytelling</span>
+                </div>
+
+                <h3 class="type-service text-ivory">PHOTOGRAPHY &amp; FILM</h3>
+
+                <p class="type-body text-ivory/80">
+                  From intimate celebrations to extraordinary productions, we capture every detail through photography and cinematic filmmaking.
+                </p>
+
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-6 pt-4 border-t border-border-gray text-sm text-stone">
+                  <li>Weddings</li>
+                  <li>Private celebrations</li>
+                  <li>Concerts &amp; live performances</li>
+                  <li>Exhibitions &amp; shows</li>
+                  <li>Corporate events</li>
+                  <li>Wedding trailers &amp; best-of films</li>
+                  <li>Aerial drone photography &amp; video</li>
+                </ul>
+
+                <div class="pt-4">
+                  <a
+                    href="/services/photography-film/"
+                    class="inline-flex items-center gap-2 type-label text-ivory hover:text-crimson whitespace-nowrap"
+                  >
+                    <span>Explore Photography &amp; Film</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-crimson"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SERVICE 02: INTERACTIVE EXPERIENCES (Reversed Charcoal Offset Frame) -->
+          <article class="py-16 md:py-24 border-b border-border-gray">
+            <div class="bg-charcoal border border-border-gray rounded-[3px] p-6 md:p-10 lg:p-12">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-5 order-2 lg:order-1 flex flex-col gap-6">
+                  <div class="flex items-baseline gap-4">
+                    <span class="font-display font-semibold text-5xl md:text-6xl text-crimson leading-none tabular-nums">02</span>
+                    <span class="type-label text-stone">Guest Installations</span>
+                  </div>
+
+                  <h3 class="type-service text-ivory">INTERACTIVE EXPERIENCES</h3>
+
+                  <p class="type-body text-ivory/80">
+                    Bring your guests together with our Magic Mirror Photo Booth and immersive 360° Video Booth experiences.
+                  </p>
+
+                  <ul class="space-y-2.5 pt-4 border-t border-border-gray text-sm text-ivory/80">
+                    <li class="flex items-center justify-between">
+                      <span>Magic Mirror Photo Booth</span>
+                      <span class="type-label text-stone">Touch &amp; Print</span>
+                    </li>
+                    <li class="flex items-center justify-between">
+                      <span>360° Video Booth</span>
+                      <span class="type-label text-stone">Slow-Motion Orbit</span>
+                    </li>
+                    <li class="flex items-center justify-between">
+                      <span>Photo Booth &amp; Selfie Booth</span>
+                      <span class="type-label text-stone">Custom Branded</span>
+                    </li>
+                  </ul>
+
+                  <div class="pt-4">
+                    <a
+                      href="#experiences"
+                      class="inline-flex items-center gap-2 type-label text-ivory hover:text-crimson whitespace-nowrap"
+                    >
+                      <span>Discover Interactive Booths</span>
+                      <i data-lucide="arrow-right" class="w-4 h-4 text-crimson"></i>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-7 order-1 lg:order-2">
+                  <div class="media-frame aspect-[4/3]" data-asset-container="service_interactive">
+                    <img
+                      data-asset="service_interactive"
+                      src="/media/2026/15.webp"
+                      alt="Guests celebrating in interactive party lighting"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                    />
+                    <div class="media-fallback-label absolute inset-0 items-center justify-center bg-obsidian text-stone font-mono text-xs uppercase tracking-widest">
+                      02 · Interactive Experiences
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SERVICE 03: EVENT PRODUCTION (Full-Width Architectural Spread) -->
+          <article class="pt-16 md:pt-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 items-end">
+              <div class="lg:col-span-6">
+                <div class="flex items-baseline gap-4 mb-4">
+                  <span class="font-display font-semibold text-5xl md:text-6xl text-crimson leading-none tabular-nums">03</span>
+                  <span class="type-label text-stone">Direction &amp; Execution</span>
+                </div>
+                <h3 class="type-service text-ivory">EVENT PRODUCTION</h3>
+              </div>
+
+              <div class="lg:col-span-6 space-y-5">
+                <p class="type-body text-ivory/80">
+                  From corporate gatherings to private celebrations, we help create and capture exceptional event experiences.
+                </p>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 type-label text-stone">
+                  <span>Congresses &amp; conferences</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Seminars</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Corporate events</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Team building</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Private events</span>
+                  <span aria-hidden="true">·</span>
+                  <a href="/services/corporate-events/" class="text-crimson hover:text-ivory">Explore →</a>
+                  <span aria-hidden="true">·</span>
+                  <span class="text-ivory">Marrakech &amp; International</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="media-frame aspect-[16/9] lg:aspect-[21/9]" data-asset-container="service_production">
+              <img
+                data-asset="service_production"
+                src="/media/2026/32.webp"
+                alt="Grand event venue set for luxury production"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+              <div class="media-fallback-label absolute inset-0 items-center justify-center bg-charcoal text-stone font-mono text-xs uppercase tracking-widest">
+                03 · Event Production
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 04 — SELECTED WORK (Editorial Portfolio Grid) -->
+      <section id="portfolio" class="bg-obsidian text-ivory py-20 md:py-28 lg:py-32 border-t border-border-gray">
+        <div class="editorial-container">
+          <!-- Portfolio Header -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-border-gray items-end">
+            <div class="lg:col-span-7">
+              <div class="flex items-center gap-3 type-label text-stone mb-4">
+                <span class="text-crimson font-medium">04</span>
+                <span aria-hidden="true">·</span>
+                <span>Portfolio</span>
+                <span aria-hidden="true">·</span>
+                <span>Curated Visual Studies</span>
+              </div>
+              <h2 class="type-section text-ivory">SELECTED MOMENTS.</h2>
+            </div>
+            <div class="lg:col-span-5">
+              <p class="type-body text-ivory/80">
+                A collection of events, experiences and stories captured through our lens.
+              </p>
+              <p class="type-label text-stone mt-3">
+                <a href="/portfolio/" class="text-crimson hover:text-ivory">View the full portfolio →</a>
+              </p>
+            </div>
+          </div>
+
+          <!-- Category Filter Tabs (Clean Typographic Buttons, Zero Pills) -->
+          <div
+            id="portfolio-filters"
+            role="tablist"
+            aria-label="Portfolio categories"
+            class="flex flex-wrap items-center gap-x-6 gap-y-3 py-6 border-b border-border-gray"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-filter="all"
+              class="portfolio-filter-btn type-label py-2 border-b-2 border-crimson text-ivory whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="weddings"
+              class="portfolio-filter-btn type-label py-2 border-b-2 border-transparent text-stone hover:text-ivory whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Weddings
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="private-events"
+              class="portfolio-filter-btn type-label py-2 border-b-2 border-transparent text-stone hover:text-ivory whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Private Events
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="corporate"
+              class="portfolio-filter-btn type-label py-2 border-b-2 border-transparent text-stone hover:text-ivory whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Corporate
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="concerts-shows"
+              class="portfolio-filter-btn type-label py-2 border-b-2 border-transparent text-stone hover:text-ivory whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Concerts &amp; Shows
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-filter="photo-booth"
+              class="portfolio-filter-btn type-label py-2 border-b-2 border-transparent text-stone hover:text-ivory whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Photo Booth
+            </button>
+          </div>
+
+          <!-- Asymmetric Editorial Portfolio Grid (Populated cleanly by src/main.ts) -->
+          <div
+            id="portfolio-grid"
+            class="mt-10 grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-10"
+          ></div>
+          <div class="mt-12 flex flex-wrap gap-3">
+            <a href="/portfolio/" class="inline-flex items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-burgundy">View Full Portfolio →</a>
+            <a href="/services/" class="inline-flex items-center gap-2 border border-ivory/35 text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:border-ivory">All Services</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 05 — PHOTO BOOTH EXPERIENCES (Warm Ivory High-Contrast Showcase) -->
+      <section id="experiences" class="bg-ivory text-obsidian py-20 md:py-28 lg:py-32">
+        <div class="editorial-container">
+          <!-- Section Header -->
+          <div class="pb-12 border-b border-ivory-border">
+            <div class="flex items-center gap-3 type-label text-ivory-muted mb-4">
+              <span class="text-crimson font-medium">05</span>
+              <span aria-hidden="true">·</span>
+              <span>Interactive Installations</span>
+              <span aria-hidden="true">·</span>
+              <span>Guest Engagement</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+              <div class="lg:col-span-8">
+                <h2 class="type-section text-obsidian">
+                  MAKE IT INTERACTIVE.<br />
+                  <span class="font-light text-crimson">MAKE IT UNFORGETTABLE.</span>
+                </h2>
+              </div>
+              <div class="lg:col-span-4">
+                <p class="type-body text-ivory-muted">
+                  Tactile, architectural photo and video installations designed to turn guest interactions into instant keepsakes.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature 01: Magic Mirror Photo Booth -->
+          <div class="py-14 md:py-20 border-b border-ivory-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div class="lg:col-span-6">
+                <div class="media-frame media-frame--ivory aspect-[4/5]" data-asset-container="booth_magic_mirror">
+                  <img
+                    data-asset="booth_magic_mirror"
+                    src="/media/2026/25.webp"
+                    alt="Evening portrait styling representing Magic Mirror Photo Booth"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                  <div class="media-fallback-label absolute inset-0 items-center justify-center bg-ivory-border text-ivory-muted font-mono text-xs uppercase tracking-widest">
+                    Magic Mirror Photo Booth
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-6 space-y-6">
+                <div class="flex items-center gap-3 type-label text-ivory-muted">
+                  <span class="text-crimson font-medium">Installation A</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Full-Length Reflective Touch Frame</span>
+                </div>
+
+                <h3 class="type-service text-obsidian">Magic Mirror Photo Booth</h3>
+
+                <p class="type-body text-charcoal">
+                  More than an animation: a full-length mirror that invites guests to pose, then hands them an instant printed keepsake designed for your event. Every photo is also delivered digitally by QR code, with props on hand for original poses.
+                </p>
+
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-ivory-border">
+                  <div>
+                    <dt class="type-label text-ivory-muted">Capture Format</dt>
+                    <dd class="text-sm font-medium text-obsidian mt-1">Instant Photos &amp; Prints</dd>
+                  </div>
+                  <div>
+                    <dt class="type-label text-ivory-muted">Customization</dt>
+                    <dd class="text-sm font-medium text-obsidian mt-1">Personalised Print Design</dd>
+                  </div>
+                  <div>
+                    <dt class="type-label text-ivory-muted">On-Site Support</dt>
+                    <dd class="text-sm font-medium text-obsidian mt-1">Dedicated Attendant &amp; Props</dd>
+                  </div>
+                  <div>
+                    <dt class="type-label text-ivory-muted">Ideal For</dt>
+                    <dd class="text-sm font-medium text-obsidian mt-1">Weddings, Birthdays &amp; Private Parties</dd>
+                  </div>
+                </dl>
+
+                <!-- Demonstration Placeholder + Booking CTA -->
+                <div class="pt-4 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    data-service-select="Magic Mirror Photo Booth"
+                    class="book-service-btn inline-flex items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-burgundy cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Book Magic Mirror</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                  <a href="https://www.instagram.com/reel/DfxugFtMz3P/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-obsidian/30 text-obsidian text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px] hover:border-obsidian whitespace-nowrap">
+                    <i data-lucide="play" class="w-3.5 h-3.5 text-crimson"></i>
+                    <span>Watch the Reel</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature 02: 360° Video Booth -->
+          <div class="pt-14 md:pt-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div class="lg:col-span-6 order-2 lg:order-1 space-y-6">
+                <div class="flex items-center gap-3 type-label text-ivory-muted">
+                  <span class="text-crimson font-medium">Installation B</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Orbital Slow-Motion Cinema Rig</span>
+                </div>
+
+                <h3 class="type-service text-obsidian">360° Video Booth</h3>
+
+                <p class="type-body text-charcoal">
+                  A precision motorized camera arm sweeping smoothly around your guests to create high-frame-rate slow-motion clips, synchronized with event lighting and delivered directly to mobile devices on site.
+                </p>
+
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-ivory-border">
+                  <div>
+                    <dt class="type-label text-ivory-muted">Capture Format</dt>
+                    <dd class="text-sm font-medium text-obsidian mt-1">High-FPS 360° Slow-Motion Video</dd>
+                  </div>
+                  <div>
+                    <dt class="type-label text-ivory-muted">Delivery</dt>
+                    <dd class="text-sm font-medium text-obsidian mt-1">Instant QR / AirDrop / Social Share</dd>
+                  </div>
+                  <div>
+                    <dt class="type-label text-ivory-muted">Lighting</dt>
+                    <dd class="text-sm font-medium text-obsidian mt-1">Integrated Perimeter Studio Illumination</dd>
+                  </div>
+                  <div>
+                    <dt class="type-label text-ivory-muted">Ideal For</dt>
+                    <dd class="text-sm font-medium text-obsidian mt-1">Afterparties, Concerts &amp; Corporate Mixers</dd>
+                  </div>
+                </dl>
+
+                <div class="pt-4 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    data-service-select="360° Video Booth"
+                    class="book-service-btn inline-flex items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-burgundy cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Book 360° Booth</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                  <a href="/services/video-booth-360/" class="inline-flex items-center gap-2 border border-obsidian/30 text-obsidian text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px] hover:border-obsidian whitespace-nowrap">
+                    <i data-lucide="video" class="w-3.5 h-3.5 text-crimson"></i>
+                    <span>Explore 360° Booth</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="lg:col-span-6 order-1 lg:order-2">
+                <div class="media-frame media-frame--ivory aspect-[4/3]" data-asset-container="booth_360_video">
+                  <img
+                    data-asset="booth_360_video"
+                    src="/media/2026/11.webp"
+                    alt="Dynamic illuminated event stage representing 360 Video Booth"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                  <div class="media-fallback-label absolute inset-0 items-center justify-center bg-ivory-border text-ivory-muted font-mono text-xs uppercase tracking-widest">
+                    360° Video Booth
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 06 — BEHIND THE EXPERIENCE (Production Process & Crew) -->
+      <section id="behind-the-scenes" class="bg-obsidian text-ivory py-20 md:py-28 lg:py-32 border-t border-border-gray">
+        <div class="editorial-container">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b border-border-gray items-end">
+            <div class="lg:col-span-8">
+              <div class="flex items-center gap-3 type-label text-stone mb-4">
+                <span class="text-crimson font-medium">06</span>
+                <span aria-hidden="true">·</span>
+                <span>Behind The Experience</span>
+                <span aria-hidden="true">·</span>
+                <span>Production Craft</span>
+              </div>
+              <h2 class="type-section text-ivory">
+                BEHIND EVERY GREAT MOMENT <span class="font-light text-ivory/85">IS A GREAT TEAM.</span>
+              </h2>
+            </div>
+            <div class="lg:col-span-4">
+              <p class="type-body text-stone">
+                Discreet presence on the floor, disciplined camera coordination, and cinema-grade optics engineered for shifting event light.
+              </p>
+            </div>
+          </div>
+
+          <!-- Asymmetric Behind-The-Scenes Photo Grid -->
+          <div class="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7">
+              <div class="media-frame aspect-[16/10]" data-asset-container="bts_crew_01">
+                <img
+                  data-asset="bts_crew_01"
+                  src="/media/2026/24.webp"
+                  alt="Camera crew working with cinema monitor on location"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="media-fallback-label absolute inset-0 items-center justify-center bg-charcoal text-stone font-mono text-xs uppercase tracking-widest">
+                  Camera &amp; Monitoring Team
+                </div>
+              </div>
+              <div class="flex items-center justify-between mt-3 type-label text-stone">
+                <span>Multi-Camera Direction &amp; Field Monitoring</span>
+                <span>Production Setup</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
+              <div>
+                <div class="media-frame aspect-[16/10]" data-asset-container="bts_crew_02">
+                  <img
+                    data-asset="bts_crew_02"
+                    src="/media/2026/18.webp"
+                    alt="Film crew operating camera and audio boom"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                  <div class="media-fallback-label absolute inset-0 items-center justify-center bg-charcoal text-stone font-mono text-xs uppercase tracking-widest">
+                    Audio &amp; Gimbal Operators
+                  </div>
+                </div>
+                <p class="type-label text-stone mt-2.5">Synchronized Audio &amp; Motion Capture</p>
+              </div>
+
+              <div>
+                <div class="media-frame aspect-[16/10]" data-asset-container="bts_rig_03">
+                  <img
+                    data-asset="bts_rig_03"
+                    src="/media/2026/27.webp"
+                    alt="Cinema camera and prime lens rig"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                  <div class="media-fallback-label absolute inset-0 items-center justify-center bg-charcoal text-stone font-mono text-xs uppercase tracking-widest">
+                    Cinema Optics &amp; Rigging
+                  </div>
+                </div>
+                <p class="type-label text-stone mt-2.5">Low-Light Cinema Optics &amp; Rigging</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Stage Production Methodology -->
+          <div class="mt-16 pt-12 border-t border-border-gray grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="space-y-3">
+              <span class="type-label text-crimson">01 · Pre-Production</span>
+              <h3 class="font-display font-medium text-2xl text-ivory">Scouting &amp; Creative Schedule</h3>
+              <p class="text-sm leading-relaxed text-stone">
+                Aligning run-of-show timelines, architectural light windows, and camera positions with your event planners before doors open.
+              </p>
+            </div>
+            <div class="space-y-3">
+              <span class="type-label text-crimson">02 · Live Execution</span>
+              <h3 class="font-display font-medium text-2xl text-ivory">Coordinated Capture &amp; Booths</h3>
+              <p class="text-sm leading-relaxed text-stone">
+                Seamless coordination between roaming photographers, cinema camera operators, and dedicated interactive booth attendants.
+              </p>
+            </div>
+            <div class="space-y-3">
+              <span class="type-label text-crimson">03 · Post-Production</span>
+              <h3 class="font-display font-medium text-2xl text-ivory">Editorial Grading &amp; Delivery</h3>
+              <p class="text-sm leading-relaxed text-stone">
+                Curated color-graded galleries, bespoke film edits, and instant-share booth archives prepared with consistent tone and depth.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 07 — CONTACT CTA & EVENT INQUIRY -->
+      <section id="contact" class="relative bg-burgundy text-ivory py-20 md:py-28 lg:py-32 overflow-hidden">
+        <!-- Atmospheric Backdrop -->
+        <div class="absolute inset-0 z-0 media-frame rounded-none" style="position:absolute" data-asset-container="contact_backdrop">
+          <img
+            data-asset="contact_backdrop"
+            src="/media/2026/10.webp"
+            alt="Event venue atmosphere"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+          />
+          <div
+            aria-hidden="true"
+            class="absolute inset-0"
+            style="background: linear-gradient(135deg, rgba(104,22,38,0.92) 0%, rgba(19,12,15,0.92) 60%, rgba(9,9,10,0.97) 100%);"
+          ></div>
+        </div>
+
+        <div class="relative z-10 editorial-container">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <!-- Left Column: Statement & Direct Contact -->
+            <div class="lg:col-span-6 space-y-8">
+              <div>
+                <div class="flex items-center gap-3 type-label text-ivory/75 mb-5">
+                  <span class="text-ivory font-medium">07</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Inquiries &amp; Bookings</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Marrakech &amp; Worldwide</span>
+                </div>
+                <h2 class="type-section text-ivory">
+                  LET'S CREATE SOMETHING <span class="font-light text-ivory/90">WORTH REMEMBERING.</span>
+                </h2>
+                <p class="type-body text-ivory/85 max-w-lg mt-6">
+                  Tell us about your next event. We'll help you turn it into an unforgettable experience.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4">
+                <a
+                  href="https://wa.me/212672641794"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2.5 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-obsidian whitespace-nowrap"
+                >
+                  <span>Plan Your Event</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </a>
+                <a
+                  href="tel:+212672641794"
+                  class="inline-flex items-center gap-2.5 border border-ivory/35 bg-obsidian/35 text-ivory font-mono text-xs tracking-wider px-5 py-3.5 rounded-[2px] hover:border-ivory whitespace-nowrap tabular-nums"
+                >
+                  <i data-lucide="phone" class="w-3.5 h-3.5 text-crimson"></i>
+                  <span>+212 672 641 794</span>
+                </a>
+              </div>
+
+              <div class="pt-6 border-t border-ivory/15 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+                <div>
+                  <p class="type-label text-ivory/65">Direct Email</p>
+                  <a href="mailto:mo7events@outlook.fr" class="block mt-1.5 text-ivory hover:underline">
+                    mo7events@outlook.fr
+                  </a>
+                </div>
+                <div>
+                  <p class="type-label text-ivory/65">Studio</p>
+                  <p class="mt-1.5 text-ivory">Lot Charaf Al Izdihar, Menara, Marrakech</p>
+                  <p class="mt-1 text-ivory/70 text-sm">Available across Morocco &amp; internationally</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Working Event Brief Form (Dispatches to WhatsApp / Email) -->
+            <div class="lg:col-span-6">
+              <form
+                id="event-inquiry-form"
+                class="bg-obsidian/95 border border-border-gray rounded-[3px] p-6 md:p-8 space-y-5"
+              >
+                <div class="flex items-center justify-between pb-4 border-b border-border-gray">
+                  <span class="type-label text-ivory">Event Brief</span>
+                  <span class="type-label text-stone">Direct Studio Response</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="inquiry-name" class="block type-label text-stone mb-2">Your Name</label>
+                    <input
+                      id="inquiry-name"
+                      name="name"
+                      type="text"
+                      required
+                      placeholder="Full name"
+                      class="w-full bg-charcoal border border-border-gray rounded-[2px] px-3.5 py-2.5 text-sm text-ivory placeholder:text-stone/60 focus:outline-none focus:border-crimson"
+                    />
+                  </div>
+                  <div>
+                    <label for="inquiry-service" class="block type-label text-stone mb-2">Service</label>
+                    <select
+                      id="inquiry-service"
+                      name="service"
+                      class="w-full bg-charcoal border border-border-gray rounded-[2px] px-3.5 py-2.5 text-sm text-ivory focus:outline-none focus:border-crimson"
+                    >
+                      <option value="Photography &amp; Film">Photography &amp; Film</option>
+                      <option value="Magic Mirror Photo Booth">Magic Mirror Photo Booth</option>
+                      <option value="360° Video Booth">360° Video Booth</option>
+                      <option value="Event Production">Event Production</option>
+                      <option value="Wedding Film &amp; Best-of">Wedding Film &amp; Best-of</option>
+                      <option value="Drone Coverage">Drone Coverage</option>
+                      <option value="Photo Booth / Selfie Booth">Photo Booth / Selfie Booth</option>
+                      <option value="Corporate Event Coverage">Corporate Event Coverage</option>
+                      <option value="Full Studio Package">Full Studio Package</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="inquiry-location" class="block type-label text-stone mb-2">Location</label>
+                    <input
+                      id="inquiry-location"
+                      name="location"
+                      type="text"
+                      placeholder="Marrakech or International"
+                      class="w-full bg-charcoal border border-border-gray rounded-[2px] px-3.5 py-2.5 text-sm text-ivory placeholder:text-stone/60 focus:outline-none focus:border-crimson"
+                    />
+                  </div>
+                  <div>
+                    <label for="inquiry-date" class="block type-label text-stone mb-2">Target Date</label>
+                    <input
+                      id="inquiry-date"
+                      name="date"
+                      type="date"
+                      class="w-full bg-charcoal border border-border-gray rounded-[2px] px-3.5 py-2.5 text-sm text-ivory focus:outline-none focus:border-crimson"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="inquiry-details" class="block type-label text-stone mb-2">Event Details</label>
+                  <textarea
+                    id="inquiry-details"
+                    name="details"
+                    rows="3"
+                    placeholder="Share your venue, guest count, or vision..."
+                    class="w-full bg-charcoal border border-border-gray rounded-[2px] px-3.5 py-2.5 text-sm text-ivory placeholder:text-stone/60 focus:outline-none focus:border-crimson"
+                  ></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="submit"
+                    data-channel="whatsapp"
+                    class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px] hover:bg-burgundy cursor-pointer"
+                  >
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>Send via WhatsApp</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="inquiry-email-btn"
+                    class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 border border-border-gray bg-charcoal text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px] hover:border-ivory cursor-pointer"
+                  >
+                    <i data-lucide="mail" class="w-4 h-4 text-crimson"></i>
+                    <span>Send via Email</span>
+                  </button>
+                </div>
+
+                <p id="inquiry-feedback" class="hidden type-label text-ivory/90 pt-1" role="status"></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SECTION 08 — FOOTER -->
+    <footer class="bg-obsidian text-ivory border-t border-border-gray pt-16 md:pt-20 pb-8">
+      <div class="editorial-container">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-border-gray">
+          <!-- Brand Column -->
+          <div class="lg:col-span-4 space-y-4">
+            <a href="#home" class="font-display font-semibold text-3xl text-ivory inline-block">
+              MO7<span class="font-light text-crimson">Events</span>
+            </a>
+            <p class="type-body text-stone max-w-xs">
+              Every moment deserves to be remembered. Photography, filmmaking, interactive photo booths, and event production.
+            </p>
+            <p class="type-label text-ivory/75">Marrakech, Morocco</p>
+          </div>
+
+          <!-- Main Navigation -->
+          <div class="lg:col-span-2 space-y-3">
+            <p class="type-label text-stone">Navigation</p>
+            <ul class="space-y-2 text-sm text-ivory/85">
+              <li><a href="#home" class="hover:text-crimson">Home</a></li>
+              <li><a href="/about/" class="hover:text-crimson">About</a></li>
+              <li><a href="/services/" class="hover:text-crimson">Services</a></li>
+              <li><a href="/portfolio/" class="hover:text-crimson">Portfolio</a></li>
+              <li><a href="#contact" class="hover:text-crimson">Contact</a></li>
+            </ul>
+          </div>
+
+          <!-- Services Navigation -->
+          <div class="lg:col-span-3 space-y-3">
+            <p class="type-label text-stone">Services</p>
+            <ul class="space-y-2 text-sm text-ivory/85">
+              <li><a href="/services/photography-film/" class="hover:text-crimson">Photography &amp; Film</a></li>
+              <li><a href="/services/magic-mirror/" class="hover:text-crimson">Magic Mirror Photo Booth</a></li>
+              <li><a href="/services/video-booth-360/" class="hover:text-crimson">360° Video Booth</a></li>
+              <li><a href="/services/photo-booth/" class="hover:text-crimson">Photo Booth &amp; Selfie Booth</a></li>
+              <li><a href="/services/films-best-of/" class="hover:text-crimson">Wedding Films &amp; Best-of</a></li>
+              <li><a href="/services/drone/" class="hover:text-crimson">Aerial Drone Coverage</a></li>
+              <li><a href="/services/corporate-events/" class="hover:text-crimson">Corporate &amp; Event Production</a></li>
+            </ul>
+          </div>
+
+          <!-- Direct Contact & Socials -->
+          <div class="lg:col-span-3 space-y-3">
+            <p class="type-label text-stone">Connect</p>
+            <ul class="space-y-2.5 text-sm text-ivory/85">
+              <li>
+                <a
+                  href="https://wa.me/212672641794"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 hover:text-crimson tabular-nums"
+                >
+                  <span>WhatsApp · +212 672 641 794</span>
+                </a>
+              </li>
+              <li>
+                <a href="mailto:mo7events@outlook.fr" class="hover:text-crimson">
+                  mo7events@outlook.fr
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.instagram.com/mo7events/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 hover:text-crimson"
+                >
+                  <span>Instagram</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.facebook.com/profile.php?id=100063532725199"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 hover:text-crimson"
+                >
+                  <span>Facebook</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Large Typographic MO7 Visual Anchor -->
+        <div class="py-8 md:py-12 border-b border-border-gray flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="font-display font-semibold text-[clamp(4rem,15vw,12.5rem)] leading-[0.84] tracking-tight text-ivory select-none">
+            MO<span class="text-crimson font-light">7</span><span class="text-stone/40 font-normal text-[clamp(1.75rem,5vw,4.25rem)] tracking-normal ml-2">EVENTS</span>
+          </div>
+          <div class="type-label text-stone md:text-right">
+            <span>Visual Storytelling · Interactive Booths · Event Production</span>
+          </div>
+        </div>
+
+        <!-- Bottom Copyright Row -->
+        <div class="pt-6 flex flex-wrap items-center justify-between gap-4 type-label text-stone">
+          <span>&copy; 2026 MO7Events. Marrakech, Morocco.</span>
+          <span>Every moment deserves to be remembered.</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- LIGHTBOX MODAL (Portfolio Fullscreen Viewer) -->
+    <div
+      id="portfolio-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-title"
+      class="hidden fixed inset-0 z-50 bg-obsidian/95 flex flex-col justify-between p-5 md:p-10"
+    >
+      <div class="flex items-center justify-between gap-4 border-b border-border-gray pb-4">
+        <div class="flex flex-wrap items-center gap-3 type-label text-stone">
+          <span id="lightbox-category" class="text-crimson">Category</span>
+          <span aria-hidden="true">·</span>
+          <span id="lightbox-location">Marrakech, Morocco</span>
+          <span aria-hidden="true">·</span>
+          <span id="lightbox-format">Photography &amp; Film</span>
+        </div>
+        <button
+          id="lightbox-close"
+          type="button"
+          aria-label="Close lightbox"
+          class="inline-flex items-center gap-2 border border-border-gray bg-charcoal text-ivory type-label px-3.5 py-2 rounded-[2px] hover:border-ivory cursor-pointer min-h-[40px]"
+        >
+          <span>Close</span>
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 min-h-0 flex items-center justify-center py-6">
+        <img
+          id="lightbox-image"
+          src=""
+          alt=""
+          referrerpolicy="no-referrer"
+          class="max-h-full max-w-full object-contain rounded-[2px] border border-border-gray"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border-gray pt-4">
+        <div>
+          <h3 id="lightbox-title" class="font-display font-medium text-2xl md:text-3xl text-ivory"></h3>
+          <p class="type-label text-stone mt-1">MO7Events · Marrakech · 2026</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button
+            id="lightbox-prev"
+            type="button"
+            class="inline-flex items-center gap-1.5 border border-border-gray bg-charcoal text-ivory type-label px-4 py-2.5 rounded-[2px] hover:border-ivory cursor-pointer"
+          >
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Prev</span>
+          </button>
+          <button
+            id="lightbox-next"
+            type="button"
+            class="inline-flex items-center gap-1.5 border border-border-gray bg-charcoal text-ivory type-label px-4 py-2.5 rounded-[2px] hover:border-ivory cursor-pointer"
+          >
+            <span>Next</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEMO VIDEO PLACEHOLDER MODAL (Photo Booth Section 05) -->
+    <div
+      id="demo-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="demo-modal-title"
+      class="hidden fixed inset-0 z-50 bg-obsidian/90 flex items-center justify-center p-5"
+    >
+      <div class="w-full max-w-xl bg-charcoal border border-border-gray rounded-[3px] p-6 md:p-8 space-y-6">
+        <div class="flex items-center justify-between border-b border-border-gray pb-4">
+          <span id="demo-modal-kicker" class="type-label text-crimson">Demonstration Placeholder</span>
+          <button
+            id="demo-modal-close"
+            type="button"
+            aria-label="Close preview"
+            class="inline-flex items-center justify-center min-h-[40px] min-w-[40px] border border-border-gray text-ivory rounded-[2px] hover:border-ivory cursor-pointer"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="aspect-video bg-obsidian border border-border-gray rounded-[2px] flex flex-col items-center justify-center text-center p-6 space-y-3">
+          <i data-lucide="film" class="w-8 h-8 text-crimson"></i>
+          <h3 id="demo-modal-title" class="font-display font-medium text-3xl text-ivory">Video Demonstration Slot</h3>
+          <p id="demo-modal-desc" class="text-sm text-stone max-w-md">
+            Dedicated video container prepared for official MO7Events demonstration footage (MP4 / 9:16 or 16:9).
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 pt-2">
+          <span class="type-label text-stone">Configured in assets.config</span>
+          <a
+            href="#contact"
+            id="demo-modal-book"
+            class="inline-flex items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3 rounded-[2px] hover:bg-burgundy"
+          >
+            <span>Request Booth Availability</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      import "../original/main.ts";
+      const hv = document.getElementById("hero-video") as HTMLVideoElement | null;
+      if (hv && matchMedia("(prefers-reduced-motion: reduce)").matches) { hv.removeAttribute("autoplay"); hv.pause(); }
+    </script>
+  </body>
+</html>

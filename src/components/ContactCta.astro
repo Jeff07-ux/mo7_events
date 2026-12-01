@@ -1,0 +1,21 @@
+---
+// Burgundy booking band, from the original contact section.
+import Label from './Label.astro';
+import { SITE } from '../data/site';
+interface Props { lead?: string; accent?: string }
+const { lead = "LET'S CREATE SOMETHING", accent = 'WORTH REMEMBERING.' } = Astro.props;
+---
+<section class="relative bg-burgundy text-ivory py-20 md:py-28 lg:py-32 overflow-hidden">
+  <div aria-hidden="true" class="absolute inset-0" style="background: linear-gradient(135deg, rgba(104,22,38,0.92) 0%, rgba(19,12,15,0.92) 60%, rgba(9,9,10,0.97) 100%);"></div>
+  <div class="relative editorial-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+    <div class="lg:col-span-8 space-y-6">
+      <Label num="—" parts={['Inquiries & Bookings', 'Marrakech & Worldwide']} />
+      <h2 class="type-section text-ivory">{lead} <span class="text-crimson">{accent}</span></h2>
+      <p class="type-body text-ivory/80 max-w-xl">Tell us about your next event. We'll help you turn it into an unforgettable experience.</p>
+    </div>
+    <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
+      <a href="/contact/" class="inline-flex items-center gap-2.5 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-obsidian whitespace-nowrap">Plan Your Event →</a>
+      <a href={SITE.phoneHref} class="inline-flex items-center gap-2.5 border border-ivory/35 bg-obsidian/35 text-ivory font-mono text-xs tracking-wider px-5 py-3.5 rounded-[2px] hover:border-ivory whitespace-nowrap tabular-nums">{SITE.phone}</a>
+    </div>
+  </div>
+</section>

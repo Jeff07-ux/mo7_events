@@ -1,0 +1,12 @@
+---
+// Original typographic filter tabs, as links to category pages.
+import { CATEGORIES, PROJECTS, projectsByCategory } from '../data/projects';
+interface Props { active: string }
+const { active } = Astro.props;
+const tabs = [{ slug: 'all', name: 'All', href: '/portfolio/', count: PROJECTS.length }, ...CATEGORIES.map((c) => ({ slug: c.slug, name: c.name, href: `/portfolio/category/${c.slug}/`, count: projectsByCategory(c.slug).length }))];
+---
+<nav aria-label="Portfolio categories" class="flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-border-gray py-4">
+  {tabs.map((t) => (
+    <a href={t.href} aria-current={t.slug === active ? 'page' : undefined} class:list={['type-label pb-1 border-b-2', t.slug === active ? 'border-crimson text-ivory' : 'border-transparent text-stone hover:text-ivory']}>{t.name} <span class="text-stone/70">{t.count}</span></a>
+  ))}
+</nav>

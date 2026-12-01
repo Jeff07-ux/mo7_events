@@ -1,0 +1,28 @@
+---
+import Site from '../../layouts/Site.astro';
+import Label from '../../components/Label.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CategoryTabs from '../../components/CategoryTabs.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { PROJECTS } from '../../data/projects';
+---
+<Site title="Portfolio" description="Weddings, corporate events, concerts, private celebrations and photo booth experiences captured by MO7Events in 2026.">
+  <section class="bg-obsidian py-20 md:py-28">
+    <div class="editorial-container space-y-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-8 space-y-8">
+          <Label num="04" parts={['Portfolio', 'Season 2026']} />
+          <h1 class="type-hero text-ivory">SELECTED <span class="text-crimson">MOMENTS.</span></h1>
+        </div>
+        <p class="lg:col-span-4 type-body text-ivory/75">A collection of events, experiences and stories captured through our lens.</p>
+      </div>
+      <CategoryTabs active="all" />
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
+        {PROJECTS.map((p) => (
+          <div class={p.colSpanClass}><ProjectCard project={p} aspect={p.aspectClass} /></div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <ContactCta />
+</Site>

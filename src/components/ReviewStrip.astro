@@ -1,0 +1,27 @@
+---
+// Google Business rating + client reviews, shown as a strip under the homepage hero.
+// Source: Google Maps profile "Studio photo mo7events" (read 2026-12-01).
+import { REVIEWS } from '../data/reviews';
+const { rating, count, url, items } = REVIEWS;
+---
+<section aria-label="Google reviews" class="bg-charcoal border-y border-border-gray">
+  <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 py-10 md:py-12 items-center">
+    <a href={url} target="_blank" rel="noopener noreferrer" class="lg:col-span-3 group flex items-center gap-5">
+      <span class="font-display font-semibold text-5xl md:text-6xl text-ivory tabular-nums leading-none">{rating.toFixed(1)}</span>
+      <span class="space-y-1.5">
+        <span class="block text-lg tracking-[0.15em]" aria-label={`${rating} out of 5 stars`}>
+          <span class="text-[#FBBC04]">{'★'.repeat(Math.round(rating))}</span><span class="text-stone/40">{'★'.repeat(5 - Math.round(rating))}</span>
+        </span>
+        <span class="block type-label text-stone group-hover:text-ivory">{count} Google reviews →</span>
+      </span>
+    </a>
+    <ul class="lg:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 lg:border-l lg:border-border-gray lg:pl-10">
+      {items.map((r) => (
+        <li class="space-y-3">
+          <blockquote class="font-display text-lg leading-snug text-ivory">“{r.text}”</blockquote>
+          <p class="type-label text-stone">{r.name} · {r.when}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

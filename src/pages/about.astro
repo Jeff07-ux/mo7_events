@@ -1,0 +1,74 @@
+---
+import Site from '../layouts/Site.astro';
+import Media from '../components/Media.astro';
+import Label from '../components/Label.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { SITE } from '../data/site';
+import { SERVICES } from '../data/services';
+import { STUDIO_FILMS } from '../data/projects';
+import Film from '../components/Film.astro';
+import { ASSET_MANIFEST as A } from '../original/config/assets';
+---
+<Site title="About" description="MO7Events, founded by Mohssine Laghzazla in Marrakech: photography, filmmaking, drone, photo booths and event production for weddings and events.">
+  <section class="bg-obsidian py-20 md:py-28">
+    <div class="editorial-container space-y-10">
+      <Label num="01" parts={['About', 'Studio', 'Marrakech & Worldwide']} />
+      <h1 class="type-hero text-ivory max-w-5xl">WE DON'T JUST DOCUMENT EVENTS. <span class="text-crimson">WE PRESERVE THE FEELING.</span></h1>
+    </div>
+  </section>
+
+  <section class="bg-ivory text-obsidian py-20 md:py-28 lg:py-32">
+    <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+      <div class="lg:col-span-6">
+        <Media src={A.intro_primary.src} alt={A.intro_primary.alt} label={SITE.owner} class="aspect-[4/5]" ivory eager />
+      </div>
+      <div class="lg:col-span-5 lg:col-start-8 space-y-6">
+        <p class="type-label text-ivory-muted">Founder</p>
+        <h2 class="type-section text-obsidian">{SITE.owner}</h2>
+        <p class="type-body text-obsidian/80">Photographer and filmmaker, Mohssine leads every MO7Events commission. He builds the crews, chooses the equipment and signs off every delivery.</p>
+        <p class="type-body text-obsidian/80">From photography to film, from drone to the Magic Mirror, the studio brings under one roof everything that keeps the memory of an event.</p>
+        <dl class="grid grid-cols-3 gap-4 pt-6 border-t border-ivory-border">
+          <div><dt class="type-label text-ivory-muted">Followers</dt><dd class="font-display font-semibold text-3xl mt-1">{SITE.followers}</dd></div>
+          <div><dt class="type-label text-ivory-muted">Posts</dt><dd class="font-display font-semibold text-3xl mt-1">{SITE.posts}</dd></div>
+          <div><dt class="type-label text-ivory-muted">Services</dt><dd class="font-display font-semibold text-3xl mt-1">{SERVICES.length}</dd></div>
+        </dl>
+        <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold tracking-[0.08em] uppercase text-obsidian border-b border-obsidian pb-1 hover:text-crimson hover:border-crimson">Follow on Instagram →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-obsidian py-20 md:py-28 lg:py-32 border-t border-border-gray">
+    <div class="editorial-container space-y-14">
+      <div class="space-y-6 max-w-3xl">
+        <Label num="02" parts={['Behind The Experience', 'Production Craft']} />
+        <h2 class="type-section text-ivory">BEHIND EVERY GREAT MOMENT <span class="text-crimson">IS A GREAT TEAM.</span></h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 border-t border-border-gray pt-10">
+        <div class="space-y-3"><span class="type-label text-crimson">01 · Pre-Production</span><h3 class="font-display font-medium text-2xl text-ivory">Scouting &amp; Creative Schedule</h3><p class="type-body text-ivory/70">Aligning run-of-show timelines, light windows and camera positions with your planners before doors open.</p></div>
+        <div class="space-y-3"><span class="type-label text-crimson">02 · Live Execution</span><h3 class="font-display font-medium text-2xl text-ivory">Coordinated Capture &amp; Booths</h3><p class="type-body text-ivory/70">Roaming photographers, cinema camera operators and dedicated booth attendants, working as one crew.</p></div>
+        <div class="space-y-3"><span class="type-label text-crimson">03 · Post-Production</span><h3 class="font-display font-medium text-2xl text-ivory">Editorial Grading &amp; Delivery</h3><p class="type-body text-ivory/70">Color-graded galleries, bespoke film edits and instant-share booth archives with consistent tone.</p></div>
+      </div>
+      <div class="flex flex-wrap gap-3 pt-4">
+        {SERVICES.map((s) => <a href={`/services/${s.slug}/`} class="inline-flex border border-border-gray px-4 py-2.5 rounded-[2px] text-sm text-ivory/85 hover:border-crimson hover:text-ivory">{s.name}</a>)}
+      </div>
+      <a href="/portfolio/" class="inline-flex items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-burgundy">View the Portfolio →</a>
+    </div>
+  </section>
+
+  <section class="bg-ivory text-obsidian py-20 md:py-28 lg:py-32">
+    <div class="editorial-container space-y-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-8 space-y-6">
+          <Label num="03" parts={['Studio Films', 'Season 2026']} class="text-ivory-muted" />
+          <h2 class="type-section text-obsidian">OUR WORK, <span class="text-crimson">IN MOTION.</span></h2>
+        </div>
+        <p class="lg:col-span-4 type-body text-obsidian/75">Wedding reportage, team and services films from the 2026 season. Every project film lives on its <a href="/portfolio/" class="underline hover:text-crimson">portfolio page</a>.</p>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+        {STUDIO_FILMS.map((f) => <Film id={f.id} title={f.title} ivory />)}
+      </div>
+    </div>
+  </section>
+
+  <ContactCta />
+</Site>

@@ -1,0 +1,45 @@
+---
+import Site from '../../layouts/Site.astro';
+import Media from '../../components/Media.astro';
+import Label from '../../components/Label.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { SERVICES } from '../../data/services';
+import { projectsByService } from '../../data/projects';
+import { ASSET_MANIFEST as A } from '../../original/config/assets';
+---
+<Site title="Services" description="Photography & film, wedding films, drone, Magic Mirror, 360° video booth, photo booth and corporate event coverage in Marrakech and worldwide.">
+  <section class="bg-obsidian py-20 md:py-28">
+    <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+      <div class="lg:col-span-8 space-y-8">
+        <Label num="03" parts={['Capabilities', `${SERVICES.length} Services`]} />
+        <h1 class="type-hero text-ivory">CRAFTED FOR MOMENTS OF <span class="text-crimson">SCALE &amp; INTIMACY.</span></h1>
+      </div>
+      <p class="lg:col-span-4 type-body text-ivory/75">Visual storytelling, interactive guest engagement and end-to-end event coverage for Marrakech and international venues. Combine them freely.</p>
+    </div>
+  </section>
+
+  <section class="bg-obsidian pb-20 md:pb-28 border-t border-border-gray">
+    <div class="editorial-container divide-y divide-border-gray">
+      {SERVICES.map((s, i) => {
+        const n = String(i + 1).padStart(2, '0');
+        const count = projectsByService(s.slug).length;
+        return (
+          <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-14 md:py-20">
+            <a href={`/services/${s.slug}/`} tabindex="-1" aria-hidden="true" class:list={['lg:col-span-6 block', i % 2 && 'lg:order-2 lg:col-start-7']}>
+              <Media src={A[s.assetKey].src} alt={A[s.assetKey].alt} label={`${n} · ${s.name}`} class="aspect-[16/11] border border-border-gray" />
+            </a>
+            <div class:list={['lg:col-span-5 space-y-5', i % 2 ? 'lg:order-1' : 'lg:col-start-8']}>
+              <div class="flex items-center gap-3 type-label text-stone"><span class="text-crimson">{n}</span><span>{s.tagline}</span></div>
+              <h2 class="type-service text-ivory"><a href={`/services/${s.slug}/`} class="hover:text-crimson">{s.name.toUpperCase()}</a></h2>
+              <p class="type-body text-ivory/80">{s.summary}</p>
+              <p class="type-label text-stone">{s.idealFor.join(' · ')}</p>
+              <a href={`/services/${s.slug}/`} class="inline-flex items-center gap-2 border border-ivory/35 text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px] hover:border-ivory">Explore{count ? ` · ${count} project${count > 1 ? 's' : ''}` : ''} →</a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <ContactCta />
+</Site>

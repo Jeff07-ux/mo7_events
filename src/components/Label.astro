@@ -1,0 +1,9 @@
+---
+// Original numbered section label: "02 · Brand Introduction · Editorial Perspective".
+interface Props { num: string; parts: string[]; class?: string }
+const { num, parts, class: cls = 'text-ivory/80' } = Astro.props;
+---
+<div class:list={['flex flex-wrap items-center gap-3 type-label', cls]}>
+  <span class="text-crimson font-medium">{num}</span>
+  {parts.map((p) => (<><span aria-hidden="true">·</span><span>{p}</span></>))}
+</div>

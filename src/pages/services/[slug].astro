@@ -1,0 +1,92 @@
+---
+import Site from '../../layouts/Site.astro';
+import Media from '../../components/Media.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Film from '../../components/Film.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { SERVICES, type Service } from '../../data/services';
+import { projectsByService } from '../../data/projects';
+import { ASSET_MANIFEST as A } from '../../original/config/assets';
+
+export function getStaticPaths() {
+  return SERVICES.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+const { service: s } = Astro.props as { service: Service };
+const idx = SERVICES.findIndex((x) => x.slug === s.slug);
+const n = String(idx + 1).padStart(2, '0');
+const next = SERVICES[(idx + 1) % SERVICES.length];
+const projects = projectsByService(s.slug);
+const others = SERVICES.filter((x) => x.slug !== s.slug);
+const films = projects.filter((p) => p.films.length).slice(0, 4).map((p) => ({ id: p.films[0], title: p.title }));
+const schema = { '@context': 'https://schema.org', '@type': 'Service', name: s.name, description: s.summary, provider: { '@type': 'ProfessionalService', name: 'MO7Events' }, areaServed: 'Marrakech' };
+---
+<Site title={s.name} description={`${s.name} in Marrakech by MO7Events. ${s.summary}`} schema={schema}>
+  <section class="bg-obsidian pt-16 md:pt-24 pb-14">
+    <div class="editorial-container space-y-8">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-3 type-label text-stone">
+        <a href="/services/" class="hover:text-ivory">Services</a><span aria-hidden="true">·</span><span class="text-crimson">{n}</span><span class="text-ivory/80">{s.tagline}</span>
+      </nav>
+      <h1 class="type-hero text-ivory">{s.name.toUpperCase()}</h1>
+      <p class="type-body text-ivory/80 max-w-2xl">{s.summary}</p>
+    </div>
+  </section>
+
+  <section class="bg-obsidian">
+    <div class="editorial-container">
+      <Media src={A[s.assetKey].src} alt={A[s.assetKey].alt} label={`${n} · ${s.name}`} class="aspect-[21/9] border border-border-gray" eager />
+    </div>
+  </section>
+
+  <section class="bg-ivory text-obsidian py-20 md:py-28 mt-20">
+    <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div class="lg:col-span-6 space-y-6">
+        <p class="type-label text-ivory-muted">The Service</p>
+        {s.body.map((para) => <p class="font-display text-2xl md:text-3xl leading-snug text-obsidian">{para}</p>)}
+      </div>
+      <div class="lg:col-span-5 lg:col-start-8 space-y-10">
+        <div>
+          <h2 class="type-label text-ivory-muted">Included</h2>
+          <ul class="mt-4 border-t border-ivory-border">
+            {s.includes.map((x) => <li class="border-b border-ivory-border py-3.5 text-sm font-medium">{x}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h2 class="type-label text-ivory-muted">Ideal For</h2>
+          <p class="mt-3 text-sm font-medium">{s.idealFor.join(' · ')}</p>
+        </div>
+        <a href={`/contact/?service=${encodeURIComponent(s.name)}`} class="inline-flex items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-burgundy">Book {s.name} →</a>
+      </div>
+    </div>
+  </section>
+
+  {projects.length > 0 && (
+    <section class="bg-obsidian py-20 md:py-28">
+      <div class="editorial-container space-y-12">
+        <h2 class="type-section text-ivory">SELECTED <span class="text-crimson">MOMENTS.</span></h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          {projects.map((p) => <ProjectCard project={p} />)}
+        </div>
+        {films.length > 0 && (
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 items-start pt-6">
+            {films.map((f) => <Film id={f.id} title={f.title} />)}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="bg-obsidian py-16 border-t border-border-gray">
+    <div class="editorial-container space-y-6">
+      <p class="type-label text-stone">Combine With</p>
+      <div class="flex flex-wrap gap-3">
+        {others.map((o) => <a href={`/services/${o.slug}/`} class="inline-flex border border-border-gray px-4 py-2.5 rounded-[2px] text-sm text-ivory/85 hover:border-crimson hover:text-ivory">{o.name}</a>)}
+      </div>
+      <a href={`/services/${next.slug}/`} class="group flex items-baseline justify-between gap-6 border-t border-border-gray pt-10 mt-10">
+        <span class="type-label text-stone">Next Service</span>
+        <span class="type-service text-ivory group-hover:text-crimson">{next.name.toUpperCase()} →</span>
+      </a>
+    </div>
+  </section>
+
+  <ContactCta />
+</Site>

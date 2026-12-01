@@ -1,0 +1,40 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Label from '../../../components/Label.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import CategoryTabs from '../../../components/CategoryTabs.astro';
+import ContactCta from '../../../components/ContactCta.astro';
+import { CATEGORIES, projectsByCategory } from '../../../data/projects';
+import { SERVICES } from '../../../data/services';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { slug: c.slug }, props: { category: c } }));
+}
+const { category: c } = Astro.props as { category: (typeof CATEGORIES)[number] };
+const projects = projectsByCategory(c.slug);
+const used = SERVICES.filter((s) => projects.some((p) => p.services.includes(s.slug)));
+---
+<Site title={`${c.name} — Portfolio`} description={`${c.name} by MO7Events in Marrakech. ${c.intro}`}>
+  <section class="bg-obsidian py-20 md:py-28">
+    <div class="editorial-container space-y-10">
+      <div class="space-y-8">
+        <Label num="04" parts={['Portfolio', c.name]} />
+        <h1 class="type-hero text-ivory">{c.name.toUpperCase()}<span class="text-crimson">.</span></h1>
+        <p class="type-body text-ivory/75 max-w-xl">{c.intro}</p>
+      </div>
+      <CategoryTabs active={c.slug} />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        {projects.map((p) => <ProjectCard project={p} />)}
+      </div>
+      {used.length > 0 && (
+        <div class="pt-10 border-t border-border-gray space-y-4">
+          <p class="type-label text-stone">Services Used</p>
+          <div class="flex flex-wrap gap-3">
+            {used.map((s) => <a href={`/services/${s.slug}/`} class="inline-flex border border-border-gray px-4 py-2.5 rounded-[2px] text-sm text-ivory/85 hover:border-crimson hover:text-ivory">{s.name}</a>)}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+  <ContactCta />
+</Site>

@@ -1,0 +1,20 @@
+---
+// Plays one MO7Events film. Loads only metadata until the visitor presses play.
+import VIDEOS from '../data/videos.json';
+interface Props { id: string; title: string; class?: string; ivory?: boolean }
+const { id, title, class: cls = '', ivory = false } = Astro.props;
+const v = (VIDEOS as Record<string, { src: string; poster: string; width: number; height: number; duration: number }>)[id];
+const mins = v ? `${Math.floor(v.duration / 60)}:${String(v.duration % 60).padStart(2, '0')}` : '';
+---
+{v && (
+  <figure class:list={['flex flex-col gap-3', cls]}>
+    <div class:list={['media-frame', ivory && 'media-frame--ivory']} style={`aspect-ratio:${v.width}/${v.height}`}>
+      <video controls playsinline preload="none" poster={v.poster} width={v.width} height={v.height} class="w-full h-full object-cover bg-obsidian" aria-label={title}>
+        <source src={v.src} type="video/mp4" />
+      </video>
+    </div>
+    <figcaption class:list={['flex items-center justify-between gap-3 type-label', ivory ? 'text-ivory-muted' : 'text-stone']}>
+      <span>{title}</span><span class="tabular-nums">{mins}</span>
+    </figcaption>
+  </figure>
+)}

@@ -1,0 +1,124 @@
+---
+// Shared layout for inner pages, in the original MO7Events design.
+import '../original/index.css';
+import { SITE, NAV } from '../data/site';
+import { SERVICES } from '../data/services';
+import { CATEGORIES } from '../data/projects';
+
+interface Props {
+  title: string;
+  description: string;
+  schema?: Record<string, unknown>;
+}
+const { title, description, schema } = Astro.props;
+const fullTitle = `${title} | MO7Events — Marrakech`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: SITE.name,
+  founder: SITE.owner,
+  telephone: SITE.phone,
+  email: SITE.email,
+  url: Astro.site?.toString(),
+  address: { '@type': 'PostalAddress', streetAddress: 'Lot Charaf Al Izdihar', addressLocality: 'Marrakech', addressCountry: 'MA' },
+  areaServed: ['Marrakech', 'Morocco', 'International'],
+  sameAs: [SITE.instagram, SITE.facebook],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(business)} />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body class="bg-obsidian text-ivory font-sans antialiased selection:bg-crimson selection:text-ivory">
+    <header class="relative z-40 border-b border-ivory/10">
+      <div class="editorial-container flex items-center justify-between gap-8 py-5">
+        <a href="/" class="font-display font-semibold text-2xl md:text-[1.65rem] tracking-tight text-ivory whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-crimson">
+          MO7<span class="font-light text-crimson">Events</span>
+        </a>
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 lg:gap-9 text-[13px] font-medium tracking-wide text-ivory/85">
+          {NAV.map((n) => (
+            <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined} class:list={['hover:text-ivory hover:underline underline-offset-4 whitespace-nowrap', isActive(n.href) && 'text-ivory underline decoration-crimson']}>{n.label}</a>
+          ))}
+        </nav>
+        <div class="flex items-center gap-4 shrink-0">
+          <a href="/contact/" class="hidden md:inline-flex items-center justify-center bg-crimson text-ivory text-[12px] font-semibold tracking-[0.08em] uppercase px-5 py-2.5 rounded-[2px] hover:bg-burgundy whitespace-nowrap">Plan Your Event</a>
+          <button id="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" class="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] border border-ivory/25 bg-obsidian/70 text-ivory rounded-[2px] px-3 type-label">Menu</button>
+        </div>
+      </div>
+      <div id="site-menu" class="hidden md:hidden bg-obsidian border-t border-border-gray border-b">
+        <div class="editorial-container py-6 flex flex-col gap-1">
+          {NAV.map((n) => <a href={n.href} class="py-3 border-b border-border-gray text-base font-medium text-ivory">{n.label}</a>)}
+          <a href="/contact/" class="mt-5 inline-flex items-center justify-center bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px]">Plan Your Event</a>
+        </div>
+      </div>
+    </header>
+
+    <main><slot /></main>
+
+    <footer class="bg-obsidian border-t border-border-gray py-16 md:py-20">
+      <div class="editorial-container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12">
+        <div class="lg:col-span-4 space-y-4">
+          <a href="/" class="font-display font-semibold text-2xl tracking-tight text-ivory">MO7<span class="font-light text-crimson">Events</span></a>
+          <p class="type-body text-ivory/70 max-w-sm">Every moment deserves to be remembered. Photography, filmmaking, interactive photo booths, and event production.</p>
+          <p class="type-label text-stone">{SITE.address}</p>
+        </div>
+        <div class="lg:col-span-2 space-y-3">
+          <p class="type-label text-stone">Navigation</p>
+          <ul class="space-y-2 text-sm text-ivory/85">
+            {NAV.map((n) => <li><a href={n.href} class="hover:text-crimson">{n.label}</a></li>)}
+          </ul>
+        </div>
+        <div class="lg:col-span-3 space-y-3">
+          <p class="type-label text-stone">Services</p>
+          <ul class="space-y-2 text-sm text-ivory/85">
+            {SERVICES.map((s) => <li><a href={`/services/${s.slug}/`} class="hover:text-crimson">{s.name}</a></li>)}
+          </ul>
+        </div>
+        <div class="lg:col-span-3 space-y-3">
+          <p class="type-label text-stone">Portfolio</p>
+          <ul class="space-y-2 text-sm text-ivory/85">
+            {CATEGORIES.map((c) => <li><a href={`/portfolio/category/${c.slug}/`} class="hover:text-crimson">{c.name}</a></li>)}
+          </ul>
+          <p class="type-label text-stone pt-4">Connect</p>
+          <ul class="space-y-2 text-sm text-ivory/85">
+            <li><a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" class="hover:text-crimson">WhatsApp · {SITE.phone}</a></li>
+            <li><a href={`mailto:${SITE.email}`} class="hover:text-crimson">{SITE.email}</a></li>
+            <li><a href={SITE.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-crimson">Instagram</a> · <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-crimson">Facebook</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="editorial-container mt-14 pt-6 border-t border-border-gray flex flex-col md:flex-row justify-between gap-3 type-label text-stone">
+        <p>© {new Date().getFullYear()} MO7Events · Marrakech, Morocco</p>
+        <p>Marrakech &amp; International</p>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('site-menu-toggle');
+      const menu = document.getElementById('site-menu');
+      btn?.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        btn.textContent = open ? 'Menu' : 'Close';
+        menu?.classList.toggle('hidden', open);
+      });
+    </script>
+  </body>
+</html>

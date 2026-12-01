@@ -1,0 +1,17 @@
+---
+// Image in the original media-frame style, with the original fallback label.
+interface Props {
+  src: string;
+  alt: string;
+  label: string;
+  class?: string;
+  eager?: boolean;
+  ivory?: boolean;
+}
+const { src, alt, label, class: cls = '', eager = false, ivory = false } = Astro.props;
+---
+<div class:list={['media-frame', ivory && 'media-frame--ivory', cls]}>
+  <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.parentElement.classList.add('is-fallback')" />
+  <div class:list={['media-fallback-label absolute inset-0 items-center justify-center font-mono text-xs uppercase tracking-widest', ivory ? 'bg-ivory-border text-ivory-muted' : 'bg-charcoal text-stone']}>{label}</div>
+  <slot />
+</div>
