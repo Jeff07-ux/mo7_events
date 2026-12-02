@@ -1,0 +1,116 @@
+---
+// VARIANT D — "Split Showcase" (preview for Magic Mirror only; noindex, not in sitemap).
+// Luxury product-page pattern: a sticky info column (small type, facts, CTA) while the work
+// scrolls large on the right; then a compact two-row glimpse and siblings rail.
+import Site from '../../layouts/Site.astro';
+import WorkGallery from '../../components/WorkGallery.astro';
+import { SERVICES } from '../../data/services';
+import { subBySlug } from '../../data/subServices';
+import { REVIEWS } from '../../data/reviews';
+import { SITE } from '../../data/site';
+import { subMedia, pad } from '../../lib/subMedia';
+
+const s = SERVICES.find((x) => x.slug === 'magic-photobooth')!;
+const sub = subBySlug(s.slug, 'magic-mirror')!;
+const index = 0;
+const { siblings, photos, films, book, thumb } = subMedia(s, sub, index);
+// The showcase column: films and photos alternated, largest first.
+const show = [
+  ...(films[0] ? [{ kind: 'film' as const, f: films[0] }] : []),
+  ...(photos[0] ? [{ kind: 'photo' as const, p: photos[0] }] : []),
+  ...(films[1] ? [{ kind: 'film' as const, f: films[1] }] : []),
+  ...(photos[1] ? [{ kind: 'photo' as const, p: photos[1] }] : []),
+];
+const quote = REVIEWS.items[2];
+---
+<Site title={`${sub.name} — Variant D`} description={sub.desc}>
+  <div class="fixed bottom-4 left-4 z-50 rounded-full bg-crimson px-4 py-2 type-label text-ivory shadow-xl">Variant D · Split Showcase</div>
+
+  <section class="allow-motion bg-obsidian text-ivory">
+    <div class="mx-auto max-w-[1320px] px-[22px] md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 py-12 md:py-16">
+      <!-- Sticky info -->
+      <aside class="lg:col-span-4">
+        <div class="lg:sticky lg:top-8 space-y-8">
+          <nav aria-label="Breadcrumb" class="flex flex-wrap gap-2 text-[11px] tracking-[0.22em] uppercase text-stone">
+            <a href="/services/" class="hover:text-ivory transition-colors duration-200">Services</a><span aria-hidden="true">/</span>
+            <a href={`/services/${s.slug}/`} class="hover:text-ivory transition-colors duration-200">{s.name}</a>
+          </nav>
+          <div class="space-y-4">
+            <p class="text-[11px] tracking-[0.28em] uppercase text-crimson">{pad(index + 1)} of {pad(siblings.length)}</p>
+            <h1 class="font-display font-medium text-[clamp(2.2rem,3.4vw,3.2rem)] leading-[1.04] tracking-[-0.02em]">{sub.name}</h1>
+            <p class="text-[15px] leading-relaxed text-ivory/75">{sub.intro[0]}</p>
+          </div>
+
+          <ul class="border-t border-ivory/10">
+            {sub.highlights.map((h) => (
+              <li class="flex items-center justify-between gap-4 border-b border-ivory/10 py-3.5 text-[14px]">
+                <span>{h}</span>
+                <span aria-hidden="true" class="size-1.5 rounded-full bg-crimson"></span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="flex items-center gap-3 text-[12px] text-ivory/70">
+            <span class="text-[#FBBC04] tracking-[0.2em]" aria-hidden="true">★★★★★</span>
+            <span>{REVIEWS.rating.toFixed(1)} on Google · {REVIEWS.count} reviews</span>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <a href={book} class="inline-flex min-h-[48px] items-center justify-center bg-crimson text-ivory text-[11px] font-semibold tracking-[0.2em] uppercase rounded-full hover:bg-burgundy transition-colors duration-200">Reserve a date</a>
+            <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[48px] items-center justify-center border border-ivory/20 text-[11px] font-semibold tracking-[0.2em] uppercase rounded-full hover:border-ivory transition-colors duration-200">Ask on WhatsApp</a>
+          </div>
+
+          <p class="text-[12px] leading-relaxed text-stone">Part of {s.name}. Combine with photography and film for a complete package.</p>
+        </div>
+      </aside>
+
+      <!-- Showcase -->
+      <div class="lg:col-span-8 space-y-4">
+        {show.map((m, i) => (
+          <figure class:list={['overflow-hidden rounded-[2px] bg-charcoal', m.kind === 'film' ? 'aspect-[4/5] md:aspect-[16/11]' : 'aspect-[4/5]', i % 2 === 1 && 'md:w-[78%] md:ml-auto']}>
+            {m.kind === 'film' ? (
+              <video data-auto muted loop playsinline preload="metadata" poster={m.f.poster} aria-label={`${sub.name} film`} class="h-full w-full object-cover"><source src={m.f.src} type="video/mp4" /></video>
+            ) : (
+              <img src={m.p.src} alt={`${sub.name}, photo`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" class="h-full w-full object-cover" />
+            )}
+          </figure>
+        ))}
+        <figure class="border-y border-ivory/10 py-10 md:px-10">
+          <blockquote class="font-display text-[clamp(1.3rem,2vw,1.7rem)] leading-snug text-ivory/90">“{quote.text}”</blockquote>
+          <figcaption class="mt-4 text-[11px] tracking-[0.22em] uppercase text-stone">{quote.name} · Google review</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Everything else -->
+  {photos.length + films.length > show.length && (
+    <section class="allow-motion bg-obsidian text-ivory pb-20 md:pb-28 border-t border-ivory/10 pt-16">
+      <WorkGallery title={sub.name} photos={photos.slice(2)} films={films.slice(2)} compact label="More work" />
+    </section>
+  )}
+
+  <!-- Siblings rail -->
+  <section class="allow-motion bg-charcoal text-ivory py-14">
+    <div class="mx-auto max-w-[1320px] px-[22px] md:px-10 space-y-6">
+      <p class="text-[11px] tracking-[0.28em] uppercase text-stone">Also in {s.name}</p>
+      <ul class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        {siblings.filter((x) => x.slug !== sub.slug).map((x) => (
+          <li>
+            <a href={`/services/${s.slug}/${x.slug}/`} class="group block space-y-3">
+              <div class="aspect-[3/4] overflow-hidden rounded-[2px] bg-obsidian">{thumb(x) && <img src={thumb(x)} alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}</div>
+              <p class="text-[14px] group-hover:text-crimson transition-colors duration-200">{x.name}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: 0.4 });
+      document.querySelectorAll('video[data-auto]').forEach((v) => io.observe(v));
+    }
+  </script>
+</Site>

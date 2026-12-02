@@ -1,0 +1,151 @@
+---
+// Homepage services: tabbed showcase.
+// Service tabs on top; each panel = large feature photo (service name, summary, CTAs)
+// beside a grid of sub-service cards with their own photos.
+// Accessible tabs pattern: role=tablist/tab/tabpanel, arrow keys, Home/End.
+import { SERVICES } from '../data/services';
+import { SUB_SERVICES } from '../data/subServices';
+import MEDIA from '../data/media.json';
+import { ASSET_MANIFEST as A } from '../original/config/assets';
+const M = MEDIA as Record<string, { src: string; sm: string }>;
+const total = Object.values(SUB_SERVICES).flat().length;
+---
+<section id="services" class="allow-motion relative bg-obsidian text-ivory py-20 md:py-28 lg:py-32 border-t border-border-gray overflow-hidden">
+  <!-- Soft brand glow -->
+  <div aria-hidden="true" class="pointer-events-none absolute -top-40 right-[-10%] size-[42rem] rounded-full bg-crimson/10 blur-[120px]"></div>
+
+  <div class="relative editorial-container">
+    <!-- Header -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+      <div class="lg:col-span-8 space-y-6">
+        <div class="flex flex-wrap items-center gap-3 type-label text-ivory/80">
+          <span class="text-crimson font-medium">03</span><span aria-hidden="true">·</span>
+          <span>Capabilities</span><span aria-hidden="true">·</span>
+          <span>{SERVICES.length} Services · {total} Specialities</span>
+        </div>
+        <h2 class="type-section text-ivory">ONE STUDIO. <span class="text-crimson">EVERY WAY TO REMEMBER.</span></h2>
+      </div>
+      <p class="lg:col-span-4 type-body text-ivory/75">Choose a service to see everything it includes. Combine as many as your event needs.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div role="tablist" aria-label="Services" data-tabs class="mt-12 md:mt-14 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] snap-x">
+      {SERVICES.map((s, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${s.slug}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          aria-controls={`tabpanel-${s.slug}`}
+          tabindex={i === 0 ? 0 : -1}
+          class="snap-start shrink-0 inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-border-gray bg-charcoal/50 px-5 py-2.5 text-sm font-medium text-ivory/70 cursor-pointer transition-colors duration-300 hover:border-ivory/40 hover:text-ivory aria-selected:border-crimson aria-selected:bg-crimson aria-selected:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
+        >
+          <span class="type-label opacity-70">{String(i + 1).padStart(2, '0')}</span>{s.name}
+        </button>
+      ))}
+    </div>
+
+    <!-- Panels -->
+    {SERVICES.map((s, i) => {
+      const subs = SUB_SERVICES[s.slug] ?? [];
+      return (
+        <div
+          role="tabpanel"
+          id={`tabpanel-${s.slug}`}
+          aria-labelledby={`tab-${s.slug}`}
+          tabindex="0"
+          hidden={i !== 0}
+          data-panel
+          class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 focus-visible:outline-none"
+        >
+          <!-- Feature card -->
+          <article class="panel-in lg:col-span-5 relative min-h-[460px] lg:min-h-[600px] overflow-hidden rounded-[6px] border border-border-gray bg-charcoal">
+            <img src={A[s.assetKey].src} alt={A[s.assetKey].alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-obsidian/5"></div>
+            <div class="relative flex h-full flex-col justify-between p-6 md:p-8">
+              <div class="flex items-center justify-between type-label text-ivory/85">
+                <span><span class="text-crimson">{String(i + 1).padStart(2, '0')}</span> / {String(SERVICES.length).padStart(2, '0')}</span>
+                <span>{s.tagline}</span>
+              </div>
+              <div class="space-y-4">
+                <h3 class="font-display font-semibold text-[clamp(2rem,3.4vw,3.25rem)] leading-[1.02] tracking-tight text-ivory">{s.name}</h3>
+                <p class="type-body text-ivory/80 max-w-md">{s.summary}</p>
+                <p class="type-label text-ivory/60">Ideal for · {s.idealFor.join(' · ')}</p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <a href={`/services/${s.slug}/`} class="inline-flex min-h-[44px] items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3 rounded-[2px] hover:bg-burgundy">Discover →</a>
+                  <a href={`/contact/?service=${encodeURIComponent(s.name)}`} class="inline-flex min-h-[44px] items-center gap-2 border border-ivory/40 bg-obsidian/30 backdrop-blur-sm text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3 rounded-[2px] hover:border-ivory">Book</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Sub-service cards -->
+          <ul class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5 content-start" aria-label={`${s.name} includes`}>
+            {subs.map((x, k) => {
+              const img = x.media ? M[x.media] : undefined;
+              return (
+                <li class="panel-in group flex gap-4 rounded-[6px] border border-border-gray bg-charcoal/70 p-3 pr-4 transition-colors duration-300 hover:border-ivory/30 hover:bg-charcoal" style={`--d:${(k + 1) * 60}ms`}>
+                  <div class="relative size-24 md:size-28 shrink-0 overflow-hidden rounded-[4px] bg-obsidian">
+                    {img ? (
+                      <img src={img.sm} alt="" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    ) : (
+                      <span aria-hidden="true" class="grid h-full w-full place-items-center bg-gradient-to-br from-burgundy/70 to-obsidian font-display text-3xl font-semibold text-ivory/80 tabular-nums">{String(k + 1).padStart(2, '0')}</span>
+                    )}
+                  </div>
+                  <div class="flex min-w-0 flex-col justify-center gap-1.5 py-1">
+                    {img && <span class="type-label text-crimson">{String(k + 1).padStart(2, '0')}</span>}
+                    <h4 class="font-display text-lg leading-tight text-ivory">{x.name}</h4>
+                    <p class="text-[13px] leading-relaxed text-ivory/65">{x.desc}</p>
+                  </div>
+                </li>
+              );
+            })}
+            <li class="panel-in sm:col-span-2" style={`--d:${(subs.length + 1) * 60}ms`}>
+              <a href={`/services/#${s.slug}`} class="group flex min-h-[64px] items-center justify-between rounded-[6px] border border-dashed border-border-gray px-5 py-4 text-ivory/75 hover:border-crimson hover:text-ivory">
+                <span class="type-label">See every detail of {s.name}</span>
+                <span aria-hidden="true" class="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  /* Panel entrance: cards rise in with a short stagger. Off for reduced motion. */
+  [data-panel]:not([hidden]) .panel-in { animation: panel-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { [data-panel] .panel-in { animation: none; } }
+</style>
+
+<script>
+  const list = document.querySelector('[data-tabs]');
+  if (list) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, k) => {
+        const on = k === i;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+      // Keep the active tab visible in the horizontal row without moving the page.
+      list.scrollTo({ left: tabs[i].offsetLeft - list.clientWidth / 2 + tabs[i].clientWidth / 2, behavior: 'smooth' });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const k = (e as KeyboardEvent).key;
+        const n = tabs.length;
+        if (k === 'ArrowRight') { e.preventDefault(); select((i + 1) % n, true); }
+        if (k === 'ArrowLeft') { e.preventDefault(); select((i - 1 + n) % n, true); }
+        if (k === 'Home') { e.preventDefault(); select(0, true); }
+        if (k === 'End') { e.preventDefault(); select(n - 1, true); }
+      });
+    });
+  }
+</script>

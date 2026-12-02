@@ -11,7 +11,7 @@ interface Props {
   schema?: Record<string, unknown>;
 }
 const { title, description, schema } = Astro.props;
-const fullTitle = `${title} | MO7Events — Marrakech`;
+const fullTitle = `${title} | MO7Events — Morocco`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
@@ -25,7 +25,7 @@ const business = {
   email: SITE.email,
   url: Astro.site?.toString(),
   address: { '@type': 'PostalAddress', streetAddress: 'Lot Charaf Al Izdihar', addressLocality: 'Marrakech', addressCountry: 'MA' },
-  areaServed: ['Marrakech', 'Morocco', 'International'],
+  areaServed: ['Morocco', 'Worldwide'],
   sameAs: [SITE.instagram, SITE.facebook],
 };
 ---
@@ -43,13 +43,14 @@ const business = {
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+    {Astro.url.pathname.startsWith("/variants/") && <meta name="robots" content="noindex, nofollow" />}
     <script type="application/ld+json" set:html={JSON.stringify(business)} />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
   <body class="bg-obsidian text-ivory font-sans antialiased selection:bg-crimson selection:text-ivory">
-    <header class="relative z-40 border-b border-ivory/10">
-      <div class="editorial-container flex items-center justify-between gap-8 py-5">
-        <a href="/" class="font-display font-semibold text-2xl md:text-[1.65rem] tracking-tight text-ivory whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-crimson">
+    <header class="sticky top-0 z-50 bg-obsidian/90 backdrop-blur-md border-b border-ivory/10">
+      <div class="editorial-container flex items-center justify-between gap-8 py-3">
+        <a href="/" class="font-display font-semibold text-[1.35rem] md:text-[1.45rem] tracking-tight text-ivory whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-crimson">
           MO7<span class="font-light text-crimson">Events</span>
         </a>
         <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 lg:gap-9 text-[13px] font-medium tracking-wide text-ivory/85">
@@ -58,7 +59,7 @@ const business = {
           ))}
         </nav>
         <div class="flex items-center gap-4 shrink-0">
-          <a href="/contact/" class="hidden md:inline-flex items-center justify-center bg-crimson text-ivory text-[12px] font-semibold tracking-[0.08em] uppercase px-5 py-2.5 rounded-[2px] hover:bg-burgundy whitespace-nowrap">Plan Your Event</a>
+          <a href="/contact/" class="hidden md:inline-flex items-center justify-center bg-crimson text-ivory text-[12px] font-semibold tracking-[0.08em] uppercase px-4 py-2 rounded-[2px] hover:bg-burgundy whitespace-nowrap">Plan Your Event</a>
           <button id="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" class="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] border border-ivory/25 bg-obsidian/70 text-ivory rounded-[2px] px-3 type-label">Menu</button>
         </div>
       </div>
@@ -106,11 +107,13 @@ const business = {
       </div>
       <div class="editorial-container mt-14 pt-6 border-t border-border-gray flex flex-col md:flex-row justify-between gap-3 type-label text-stone">
         <p>© {new Date().getFullYear()} MO7Events · Marrakech, Morocco</p>
-        <p>Marrakech &amp; International</p>
+        <p>Based in Marrakech · Across Morocco &amp; worldwide</p>
       </div>
     </footer>
 
     <script>
+      import { warmMedia } from "../scripts/warm-media";
+      warmMedia();
       const btn = document.getElementById('site-menu-toggle');
       const menu = document.getElementById('site-menu');
       btn?.addEventListener('click', () => {

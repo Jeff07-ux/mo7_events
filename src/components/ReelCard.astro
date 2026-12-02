@@ -1,0 +1,75 @@
+---
+// Vertical 9:16 "reel" card for any sub-service, so every card shares one format.
+// Film sub-services: short silent preview loop (public/media/video/preview/<id>.mp4) while on screen,
+// paused off screen, with a pause button; still for reduced-motion visitors.
+// Photo sub-services: their photo. No media: numbered gradient tile.
+import VIDEOS from '../data/videos.json';
+import MEDIA from '../data/media.json';
+import type { SubService } from '../data/subServices';
+interface Props { sub: SubService; service: string; n: string }
+const { sub, service, n } = Astro.props;
+const V = VIDEOS as Record<string, { poster: string }>;
+const M = MEDIA as Record<string, { src: string; sm: string }>;
+const vid = sub.videos.find((v) => V[v]);
+const photo = !vid && sub.media && M[sub.media] ? M[sub.media] : undefined;
+---
+<article class="reel group relative aspect-[9/16] overflow-hidden rounded-[8px] border border-border-gray bg-charcoal focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-crimson">
+  {vid ? (
+    <video data-reel muted loop playsinline preload="none" poster={V[vid].poster} aria-hidden="true" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]">
+      <source src={`/media/video/preview/${vid}.mp4`} type="video/mp4" />
+    </video>
+  ) : photo ? (
+    <img src={photo.src} alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+  ) : (
+    <div aria-hidden="true" class="absolute inset-0 grid place-items-center bg-gradient-to-br from-burgundy/70 via-charcoal to-obsidian">
+      <span class="font-display font-semibold text-7xl text-ivory/15 tabular-nums">{n}</span>
+    </div>
+  )}
+  <!-- Contrast scrim keeps overlaid text readable. -->
+  <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/35 to-obsidian/10"></div>
+  <!-- Whole-card hit area (the title link below is the accessible link) -->
+  <a href={`/services/${service}/${sub.slug}/`} tabindex="-1" aria-hidden="true" class="absolute inset-0 z-[1]"></a>
+
+  <div class="absolute inset-x-3 top-3 flex items-center justify-end">
+    {vid && (
+      <button type="button" data-reel-toggle data-name={sub.name} aria-label={`Pause ${sub.name} preview`} class="relative z-10 grid size-9 place-items-center rounded-full bg-obsidian/60 backdrop-blur-sm text-ivory hover:bg-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson">
+        <span data-icon-pause aria-hidden="true" class="flex gap-[3px]"><span class="block h-3 w-[3px] bg-current"></span><span class="block h-3 w-[3px] bg-current"></span></span>
+        <span data-icon-play aria-hidden="true" class="hidden text-[11px] pl-0.5">▶</span>
+      </button>
+    )}
+  </div>
+
+  <div class="absolute inset-x-0 bottom-0 z-[2] p-4 space-y-1.5 pointer-events-none">
+    <h4 class="font-display text-lg md:text-xl font-semibold leading-tight text-ivory">
+      <a href={`/services/${service}/${sub.slug}/`} class="pointer-events-auto hover:text-crimson focus-visible:outline-none group-hover:text-crimson">{sub.name}</a>
+    </h4>
+    <p class="text-[13px] leading-snug text-ivory/80 line-clamp-2">{sub.desc}</p>
+  </div>
+</article>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('.reel').forEach((card) => {
+    const v = card.querySelector<HTMLVideoElement>('video[data-reel]');
+    const btn = card.querySelector<HTMLButtonElement>('[data-reel-toggle]');
+    if (!v || !btn) return;
+    const name = btn.dataset.name;
+    const setIcon = () => {
+      const playing = !v.paused;
+      btn.querySelector('[data-icon-pause]')!.classList.toggle('hidden', !playing);
+      btn.querySelector('[data-icon-play]')!.classList.toggle('hidden', playing);
+      btn.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${name} preview`);
+    };
+    v.addEventListener('play', setIcon);
+    v.addEventListener('pause', setIcon);
+    btn.addEventListener('click', () => {
+      if (v.paused) { card.dataset.userPaused = ''; v.play().catch(() => {}); }
+      else { card.dataset.userPaused = '1'; v.pause(); }
+    });
+    if (reduce) { setIcon(); return; }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && card.dataset.userPaused !== '1') v.play().catch(() => {});
+      else if (!e.isIntersecting && !v.paused) v.pause();
+    }, { threshold: 0.4 }).observe(v);
+  });
+</script>

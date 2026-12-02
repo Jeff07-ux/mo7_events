@@ -1,0 +1,53 @@
+---
+// One homepage service block: feature photo card (sticky on desktop) + sub-service reel cards.
+// `light` renders it for the ivory "Guest experiences" band (dark labels for contrast).
+import { SUB_SERVICES } from '../data/subServices';
+import ReelCard from './ReelCard.astro';
+import { ASSET_MANIFEST as A } from '../original/config/assets';
+import type { Service } from '../data/services';
+interface Props { s: Service; n: number; total: number; light?: boolean }
+const { s, n, total, light = false } = Astro.props;
+const subs = SUB_SERVICES[s.slug] ?? [];
+const pad = (v: number) => String(v).padStart(2, '0');
+---
+<article id={`svc-${s.slug}`} aria-labelledby={`svc-title-${s.slug}`} class="scroll-mt-8" data-svc-block>
+  <div class="mb-6 flex items-center gap-4">
+    <span aria-hidden="true" class:list={['h-px flex-1', light ? 'bg-ivory-border' : 'bg-border-gray']}></span>
+    <span class:list={['type-label', light ? 'text-ivory-muted' : 'text-stone']}>{subs.length} included</span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-start">
+    <div class="lg:col-span-5 lg:sticky lg:top-20">
+      <div class:list={['svc-in relative min-h-[460px] lg:min-h-[580px] overflow-hidden rounded-[6px] border bg-charcoal', light ? 'border-ivory-border' : 'border-border-gray']}>
+        <img src={A[s.assetKey].src} alt={A[s.assetKey].alt} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+        <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-obsidian/5"></div>
+        <div class="relative flex h-full min-h-[inherit] flex-col justify-between p-6 md:p-8">
+          <div class="flex items-center justify-between type-label text-ivory/85">
+            <span>{s.tagline}</span>
+          </div>
+          <div class="space-y-4">
+            <h3 id={`svc-title-${s.slug}`} class="font-display font-semibold text-[clamp(2rem,3.4vw,3.25rem)] leading-[1.02] tracking-tight text-ivory">{s.name}</h3>
+            <p class="type-body text-ivory/80 max-w-md">{s.summary}</p>
+            <p class="type-label text-ivory/60">Ideal for · {s.idealFor.join(' · ')}</p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href={`/services/${s.slug}/`} class="inline-flex min-h-[44px] items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3 rounded-[2px] hover:bg-burgundy">Discover →</a>
+              <a href={`/contact/?service=${encodeURIComponent(s.name)}`} class="inline-flex min-h-[44px] items-center gap-2 border border-ivory/40 bg-obsidian/30 backdrop-blur-sm text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3 rounded-[2px] hover:border-ivory">Book</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 space-y-4 md:space-y-5">
+      <ul class="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4" aria-label={`${s.name} includes`}>
+        {subs.map((x, k) => (
+          <li class="svc-in" style={`--d:${(k + 1) * 60}ms`}><ReelCard sub={x} service={s.slug} n={pad(k + 1)} /></li>
+        ))}
+      </ul>
+      <div class="svc-in flex flex-wrap gap-3 pt-2" style={`--d:${(subs.length + 1) * 60}ms`}>
+        <a href={`/contact/?service=${encodeURIComponent(s.name)}`} class="inline-flex items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px] hover:bg-burgundy">Book {s.name}</a>
+        <a href={`/services/${s.slug}/`} class:list={['inline-flex items-center gap-2 border text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px]', light ? 'border-obsidian/30 text-obsidian hover:border-obsidian' : 'border-ivory/35 text-ivory hover:border-ivory']}>See every detail →</a>
+      </div>
+    </div>
+  </div>
+</article>

@@ -142,16 +142,13 @@ function renderPortfolioGrid(category: PortfolioCategory): void {
   visibleItems.forEach((item, index) => {
     const asset = ASSET_MANIFEST[item.assetKey];
 
-    const card = document.createElement('article');
-    card.className = `${item.colSpanClass} flex flex-col gap-3`;
+    // Whole card is one link to the project page.
+    const card = document.createElement('a');
+    card.href = `/portfolio/${item.id}/`;
+    card.className = `${item.colSpanClass} group flex flex-col gap-3 rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-crimson`;
 
-    const triggerBtn = document.createElement('button');
-    triggerBtn.type = 'button';
-    triggerBtn.className = `group relative w-full text-left media-frame ${item.aspectClass} border border-border-gray cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson`;
-    triggerBtn.setAttribute(
-      'aria-label',
-      `Inspect ${item.titlePlaceholder} — ${item.categoryLabel}`
-    );
+    const triggerBtn = document.createElement('div');
+    triggerBtn.className = `relative w-full media-frame ${item.aspectClass} border border-border-gray`;
 
     const img = document.createElement('img');
     img.src = asset.src;
@@ -169,7 +166,6 @@ function renderPortfolioGrid(category: PortfolioCategory): void {
 
     triggerBtn.appendChild(img);
     triggerBtn.appendChild(fallbackLabel);
-    triggerBtn.addEventListener('click', () => openLightbox(index));
 
     const metaRow = document.createElement('div');
     metaRow.className = 'flex items-baseline justify-between gap-4 pt-1';
@@ -177,11 +173,8 @@ function renderPortfolioGrid(category: PortfolioCategory): void {
     const leftMeta = document.createElement('div');
     const title = document.createElement('h3');
     title.className = 'font-display font-medium text-xl md:text-2xl text-ivory leading-tight';
-    const titleLink = document.createElement('a');
-    titleLink.href = `/portfolio/${item.id}/`;
-    titleLink.className = 'hover:text-crimson';
-    titleLink.textContent = item.titlePlaceholder;
-    title.appendChild(titleLink);
+    title.classList.add('group-hover:text-crimson');
+    title.textContent = item.titlePlaceholder;
 
     const sub = document.createElement('div');
     sub.className = 'flex flex-wrap items-center gap-2 type-label text-stone mt-1';

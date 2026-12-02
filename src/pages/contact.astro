@@ -5,12 +5,12 @@ import { SITE } from '../data/site';
 import { SERVICES } from '../data/services';
 const field = 'w-full bg-obsidian/60 border border-ivory/20 rounded-[2px] px-4 py-3 text-sm text-ivory placeholder:text-ivory/40 focus:border-ivory focus:outline-none';
 ---
-<Site title="Contact" description="Book MO7Events for your wedding or event in Marrakech: WhatsApp, phone, email and event brief.">
+<Site title="Contact" description="Book MO7Events for your wedding or event in Morocco or worldwide: WhatsApp, phone, email and event brief.">
   <section class="relative bg-burgundy text-ivory py-20 md:py-28 lg:py-32 overflow-hidden">
     <div aria-hidden="true" class="absolute inset-0" style="background: linear-gradient(135deg, rgba(104,22,38,0.92) 0%, rgba(19,12,15,0.92) 60%, rgba(9,9,10,0.97) 100%);"></div>
     <div class="relative editorial-container grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
       <div class="lg:col-span-6 space-y-8">
-        <Label num="07" parts={['Inquiries & Bookings', 'Marrakech & Worldwide']} />
+        <Label num="07" parts={['Inquiries & Bookings', 'Morocco & Worldwide']} />
         <h1 class="type-hero text-ivory">LET'S CREATE SOMETHING <span class="text-crimson">WORTH REMEMBERING.</span></h1>
         <p class="type-body text-ivory/80 max-w-lg">Tell us about your next event. We'll help you turn it into an unforgettable experience.</p>
         <div class="flex flex-wrap gap-3">
@@ -19,7 +19,7 @@ const field = 'w-full bg-obsidian/60 border border-ivory/20 rounded-[2px] px-4 p
         </div>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-ivory/15">
           <div><dt class="type-label text-ivory/65">Direct Email</dt><dd class="mt-1.5"><a href={`mailto:${SITE.email}`} class="hover:underline">{SITE.email}</a></dd></div>
-          <div><dt class="type-label text-ivory/65">Studio</dt><dd class="mt-1.5">{SITE.address}</dd><dd class="mt-1 text-sm text-ivory/70">Available across Morocco &amp; internationally</dd></div>
+          <div><dt class="type-label text-ivory/65">Studio</dt><dd class="mt-1.5">{SITE.address}</dd><dd class="mt-1 text-sm text-ivory/70">Available across Morocco &amp; worldwide</dd></div>
           <div><dt class="type-label text-ivory/65">Social</dt><dd class="mt-1.5 flex gap-4"><a href={SITE.instagram} target="_blank" rel="noopener noreferrer" class="hover:underline">Instagram</a><a href={SITE.facebook} target="_blank" rel="noopener noreferrer" class="hover:underline">Facebook</a></dd></div>
         </dl>
       </div>
@@ -34,7 +34,7 @@ const field = 'w-full bg-obsidian/60 border border-ivory/20 rounded-[2px] px-4 p
               <option value="Full Studio Package">Full Studio Package</option>
             </select>
           </label>
-          <label class="space-y-2"><span class="type-label text-ivory/70">Location</span><input name="location" placeholder="Marrakech or International" class={field} /></label>
+          <label class="space-y-2"><span class="type-label text-ivory/70">Location</span><input name="location" placeholder="City in Morocco or abroad" class={field} /></label>
           <label class="space-y-2"><span class="type-label text-ivory/70">Target Date</span><input name="date" type="date" class={`${field} [color-scheme:dark]`} /></label>
         </div>
         <label class="block space-y-2"><span class="type-label text-ivory/70">Event Details</span><textarea name="details" rows="4" placeholder="Share your venue, guest count, or vision..." class={field}></textarea></label>
@@ -50,6 +50,8 @@ const field = 'w-full bg-obsidian/60 border border-ivory/20 rounded-[2px] px-4 p
     const form = document.getElementById('brief');
     const pre = new URLSearchParams(location.search).get('service');
     if (pre) document.getElementById('brief-service').value = pre;
+    const topic = new URLSearchParams(location.search).get('topic');
+    if (topic) form.elements.namedItem('details').value = `Interested in: ${topic}\n`;
     const body = () => {
       const f = new FormData(form);
       return ['Hello MO7Events,', `Name: ${f.get('name')}`, `Service: ${f.get('service')}`, f.get('location') && `Location: ${f.get('location')}`, f.get('date') && `Date: ${f.get('date')}`, f.get('details') && `Details: ${f.get('details')}`].filter(Boolean).join('\n');

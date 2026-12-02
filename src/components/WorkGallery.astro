@@ -1,0 +1,155 @@
+---
+// Horizontal two-row "glimpse" gallery (pattern inspired by w-resort-2.vercel.app):
+// grid with 2 rows flowing in columns; films are tall tiles (both rows), landscape photos are wide
+// (two columns), portrait photos are single tiles. Arrow buttons, keyboard arrows, swipe,
+// progress line, and every tile opens full screen.
+import { pad } from '../lib/subMedia';
+interface Photo { id: string; src: string; sm: string; width: number; height: number }
+interface Film { id: string; src: string; poster: string; width: number; height: number; duration: number }
+interface Props { title: string; photos: Photo[]; films: Film[]; compact?: boolean; label?: string }
+const { title, photos, films, compact = false, label = '02 · The Work' } = Astro.props;
+
+type Tile = { kind: 'film'; f: Film; n: number } | { kind: 'photo'; p: Photo; n: number; wide: boolean };
+// Interleave films between photos so tall tiles punctuate the strip.
+const tiles: Tile[] = [];
+const ph = photos.map((p) => ({ kind: 'photo' as const, p, wide: p.width > p.height * 1.15 }));
+const fi = films.map((f) => ({ kind: 'film' as const, f }));
+let a = 0, b = 0;
+while (a < ph.length || b < fi.length) {
+  if (a < ph.length) tiles.push({ ...ph[a++], n: tiles.length + 1 });
+  if (a < ph.length) tiles.push({ ...ph[a++], n: tiles.length + 1 });
+  if (b < fi.length) tiles.push({ ...fi[b++], n: tiles.length + 1 });
+}
+---
+<div class="allow-motion" data-glimpse>
+  <div class="editorial-container flex flex-wrap items-end justify-between gap-6 mb-8 md:mb-10">
+    <div class="space-y-4">
+      <p class="type-label text-crimson">{label}</p>
+      {compact ? (
+        <h2 class="font-display text-3xl md:text-[2.5rem] font-medium tracking-tight leading-tight text-ivory">A glimpse of {title.toLowerCase()}</h2>
+      ) : (
+        <h2 class="type-section text-ivory">A GLIMPSE OF <span class="text-crimson">{title.toUpperCase()}.</span></h2>
+      )}
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="type-label text-stone tabular-nums mr-2" data-glimpse-count>{pad(tiles.length)} pieces</span>
+      <button type="button" data-glimpse-prev aria-label="Scroll gallery left" class="grid size-12 place-items-center rounded-full border border-ivory/25 text-ivory hover:border-ivory disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson">←</button>
+      <button type="button" data-glimpse-next aria-label="Scroll gallery right" class="grid size-12 place-items-center rounded-full border border-ivory/25 text-ivory hover:border-ivory disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson">→</button>
+    </div>
+  </div>
+
+  <div
+    role="region"
+    aria-label="Gallery. Use left and right arrow keys to scroll."
+    tabindex="0"
+    data-glimpse-track
+    class="overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-[22px] md:px-[5vw] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-crimson"
+  >
+    <ul class="grid w-max grid-flow-col-dense gap-3 [grid-template-rows:repeat(2,clamp(190px,30vh,290px))] [grid-auto-columns:clamp(170px,19vw,280px)]">
+      {tiles.map((t) => (
+        <li class:list={[t.kind === 'film' ? 'row-span-2' : t.wide ? 'col-span-2' : '']}>
+          <button
+            type="button"
+            data-glimpse-open={t.n - 1}
+            data-kind={t.kind}
+            data-src={t.kind === 'film' ? t.f.src : t.p.src}
+            data-poster={t.kind === 'film' ? t.f.poster : ''}
+            aria-label={`${title}, ${t.kind === 'film' ? 'film' : 'photo'} ${pad(t.n)}, open fullscreen`}
+            class="group relative block h-full w-full overflow-hidden rounded-[6px] bg-charcoal cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
+          >
+            {t.kind === 'film' ? (
+              <video data-glimpse-video muted loop playsinline preload="none" poster={t.f.poster} aria-hidden="true" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]">
+                <source src={`/media/video/preview/${t.f.id}.mp4`} type="video/mp4" />
+              </video>
+            ) : (
+              <img src={t.wide ? t.p.src : t.p.sm} alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+            )}
+            <span aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-obsidian/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span>
+            {t.kind === 'film' && <span aria-hidden="true" class="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-crimson text-ivory text-[11px]">▶</span>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- Progress line -->
+  <div class="editorial-container mt-8">
+    <div class="relative h-px bg-border-gray"><span data-glimpse-bar class="absolute left-0 top-0 h-px bg-crimson" style="width:20%"></span></div>
+  </div>
+
+  <!-- Fullscreen viewer -->
+  <dialog data-glimpse-dialog aria-label={`${title} gallery`} class="m-0 h-full max-h-none w-full max-w-none bg-obsidian/95 p-0 text-ivory backdrop:bg-obsidian/80">
+    <div class="relative flex h-full w-full items-center justify-center p-4 md:p-12" data-glimpse-stage>
+      <img data-glimpse-img alt="" class="hidden max-h-full max-w-full rounded-[4px] object-contain" />
+      <video data-glimpse-film controls playsinline class="hidden max-h-full max-w-full rounded-[4px]"></video>
+      <button type="button" data-glimpse-close aria-label="Close" class="absolute right-4 top-4 grid size-11 place-items-center rounded-full border border-ivory/30 bg-obsidian/60 hover:border-ivory focus-visible:outline-2 focus-visible:outline-crimson">✕</button>
+      <button type="button" data-glimpse-dprev aria-label="Previous" class="absolute left-3 top-1/2 -translate-y-1/2 grid size-12 place-items-center rounded-full border border-ivory/30 bg-obsidian/60 hover:border-ivory focus-visible:outline-2 focus-visible:outline-crimson">←</button>
+      <button type="button" data-glimpse-dnext aria-label="Next" class="absolute right-3 top-1/2 -translate-y-1/2 grid size-12 place-items-center rounded-full border border-ivory/30 bg-obsidian/60 hover:border-ivory focus-visible:outline-2 focus-visible:outline-crimson">→</button>
+      <p data-glimpse-pos class="absolute bottom-4 left-1/2 -translate-x-1/2 type-label text-ivory/70" aria-live="polite"></p>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-glimpse]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-glimpse-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-glimpse-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-glimpse-next]')!;
+    const bar = root.querySelector<HTMLElement>('[data-glimpse-bar]')!;
+    const step = () => Math.max(track.clientWidth * 0.8, 280);
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const ratio = max > 0 ? track.scrollLeft / max : 1;
+      const view = max > 0 ? track.clientWidth / track.scrollWidth : 1;
+      bar.style.width = `${Math.max(view, 0.08) * 100}%`;
+      bar.style.left = `${ratio * (1 - Math.max(view, 0.08)) * 100}%`;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); track.scrollBy({ left: step(), behavior: 'smooth' }); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); track.scrollBy({ left: -step(), behavior: 'smooth' }); }
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+
+    // Film previews play only while visible; off for reduced motion.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: 0.5 });
+      root.querySelectorAll('video[data-glimpse-video]').forEach((v) => io.observe(v));
+    }
+
+    // Fullscreen viewer
+    const dlg = root.querySelector<HTMLDialogElement>('[data-glimpse-dialog]')!;
+    const img = root.querySelector<HTMLImageElement>('[data-glimpse-img]')!;
+    const film = root.querySelector<HTMLVideoElement>('[data-glimpse-film]')!;
+    const pos = root.querySelector<HTMLElement>('[data-glimpse-pos]')!;
+    const items = [...root.querySelectorAll<HTMLButtonElement>('[data-glimpse-open]')];
+    let cur = 0;
+    let opener: HTMLElement | null = null;
+    const show = (i: number) => {
+      cur = (i + items.length) % items.length;
+      const it = items[cur];
+      film.pause();
+      if (it.dataset.kind === 'film') {
+        img.classList.add('hidden'); film.classList.remove('hidden');
+        film.poster = it.dataset.poster ?? ''; film.src = it.dataset.src!; film.play().catch(() => {});
+      } else {
+        film.classList.add('hidden'); film.removeAttribute('src'); img.classList.remove('hidden');
+        img.src = it.dataset.src!; img.alt = it.getAttribute('aria-label')!.replace(', open fullscreen', '');
+      }
+      pos.textContent = `${cur + 1} / ${items.length}`;
+    };
+    items.forEach((b, i) => b.addEventListener('click', () => { opener = b; show(i); dlg.showModal(); }));
+    root.querySelector('[data-glimpse-close]')!.addEventListener('click', () => dlg.close());
+    root.querySelector('[data-glimpse-dprev]')!.addEventListener('click', () => show(cur - 1));
+    root.querySelector('[data-glimpse-dnext]')!.addEventListener('click', () => show(cur + 1));
+    dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+    dlg.addEventListener('click', (e) => { if (e.target === root.querySelector('[data-glimpse-stage]')) dlg.close(); });
+    dlg.addEventListener('close', () => { film.pause(); film.removeAttribute('src'); opener?.focus(); });
+  });
+</script>

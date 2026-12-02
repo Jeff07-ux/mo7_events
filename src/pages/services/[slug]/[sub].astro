@@ -1,0 +1,179 @@
+---
+// Sub-service page — "Cinematic Showreel" design (chosen Variant A).
+// Dark, full-bleed film hero like a title card, numbered chapters with a progress rail,
+// horizontal film strip, pull statement, full-bleed photo wall, credits-style details.
+import Site from '../../../layouts/Site.astro';
+import WorkGallery from '../../../components/WorkGallery.astro';
+import { REVIEWS } from '../../../data/reviews';
+import { SITE } from '../../../data/site';
+import { subPaths, subMedia, pad } from '../../../lib/subMedia';
+import type { Service } from '../../../data/services';
+import type { SubService } from '../../../data/subServices';
+
+export const getStaticPaths = subPaths;
+const { service: s, sub, index } = Astro.props as { service: Service; sub: SubService; index: number };
+const { siblings, photos, films, cover, prev, next, book, thumb } = subMedia(s, sub, index);
+const heroFilm = films[0];
+const quote = REVIEWS.items[index % REVIEWS.items.length];
+const schema = { '@context': 'https://schema.org', '@type': 'Service', name: sub.name, description: sub.desc, serviceType: s.name, provider: { '@type': 'ProfessionalService', name: 'MO7Events' }, areaServed: ['Morocco', 'Worldwide'] };
+const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'Services', item: new URL('/services/', Astro.site).href },
+  { '@type': 'ListItem', position: 2, name: s.name, item: new URL(`/services/${s.slug}/`, Astro.site).href },
+  { '@type': 'ListItem', position: 3, name: sub.name },
+] };
+const chapters = ['The Moment', 'The Work', 'The Details', 'Book'];
+---
+<Site title={`${sub.name} — ${s.name}`} description={`${sub.name} in Morocco and worldwide by MO7Events. ${sub.desc}`} schema={schema}>
+  <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+  <div class="allow-motion">
+    <!-- Chapter rail (desktop) -->
+    <nav aria-label="Chapters" class="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-4">
+      {chapters.map((c, i) => (
+        <a href={`#ch-${i}`} data-ch-link={i} class="group flex items-center justify-end gap-3 type-label text-ivory/50 hover:text-ivory aria-[current=true]:text-ivory">
+          <span class="opacity-0 group-hover:opacity-100 group-aria-[current=true]:opacity-100 transition-opacity">{c}</span>
+          <span class="h-px w-6 bg-current group-aria-[current=true]:w-10 group-aria-[current=true]:bg-crimson transition-all"></span>
+        </a>
+      ))}
+    </nav>
+
+    <!-- 0. Title card -->
+    <section id="ch-0" data-ch class="relative h-[calc(100svh-73px)] min-h-[560px] overflow-hidden bg-obsidian">
+      {heroFilm ? (
+        <video data-hero muted loop playsinline autoplay preload="metadata" poster={heroFilm.poster} aria-hidden="true" class="absolute inset-0 h-full w-full object-cover scale-105">
+          <source src={heroFilm.src} type="video/mp4" />
+        </video>
+      ) : cover ? (
+        <img src={cover} alt="" fetchpriority="high" class="kenburns absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <div class="absolute inset-0 bg-gradient-to-br from-burgundy via-charcoal to-obsidian"></div>
+      )}
+      <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(9,9,10,0.85)_100%)]"></div>
+      <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent"></div>
+
+      <div class="relative h-full editorial-container flex flex-col justify-between py-8 md:py-10">
+        <div class="flex items-center justify-between type-label text-ivory/80">
+          <nav aria-label="Breadcrumb" class="flex flex-wrap gap-2"><a href="/services/" class="hover:text-ivory">Services</a><span aria-hidden="true">/</span><a href={`/services/${s.slug}/`} class="hover:text-ivory">{s.name}</a><span aria-hidden="true">/</span><span class="text-ivory" aria-current="page">{sub.name}</span></nav>
+          <span>{pad(index + 1)} / {pad(siblings.length)}</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div class="lg:col-span-8">
+            <p class="type-label text-crimson mb-5">A film by MO7Events</p>
+            <h1 class="font-display font-semibold uppercase leading-[0.88] tracking-[-0.03em] text-ivory text-[clamp(3.2rem,9vw,8.5rem)]">{sub.name}</h1>
+          </div>
+          <div class="lg:col-span-4 space-y-5">
+            <p class="font-display text-xl leading-snug text-ivory/90">{sub.desc}</p>
+            <div class="flex flex-wrap gap-3">
+              <a href={book} class="inline-flex min-h-[48px] items-center bg-crimson text-ivory text-xs font-semibold tracking-[0.14em] uppercase px-6 rounded-[2px] hover:bg-burgundy">Book this →</a>
+              <a href="#ch-1" class="inline-flex min-h-[48px] items-center border border-ivory/40 text-ivory text-xs font-semibold tracking-[0.14em] uppercase px-6 rounded-[2px] hover:border-ivory">Watch the work ↓</a>
+            </div>
+          </div>
+        </div>
+        <!-- Credits line -->
+        <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-ivory/15 pt-5 type-label">
+          <div><dt class="text-ivory/50">Studio</dt><dd class="text-ivory mt-1">MO7Events</dd></div>
+          <div><dt class="text-ivory/50">Location</dt><dd class="text-ivory mt-1">Morocco &amp; worldwide</dd></div>
+          <div><dt class="text-ivory/50">Work</dt><dd class="text-ivory mt-1">{[films.length && `${films.length} films`, photos.length && `${photos.length} photos`].filter(Boolean).join(" · ") || "On request"}</dd></div>
+          <div><dt class="text-ivory/50">Rated</dt><dd class="text-ivory mt-1">{REVIEWS.rating.toFixed(1)}★ Google</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 1. The moment: statement -->
+    <section id="ch-1" data-ch class="bg-obsidian text-ivory py-24 md:py-36">
+      <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <p class="lg:col-span-2 type-label text-crimson">01 · The Moment</p>
+        <div class="lg:col-span-10 space-y-10">
+          <p class="font-display font-medium text-[clamp(1.9rem,4vw,3.6rem)] leading-[1.08] tracking-tight text-ivory">{sub.intro[0]}</p>
+          {sub.intro[1] && <p class="type-body text-ivory/65 max-w-2xl">{sub.intro[1]}</p>}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. The work: two-row glimpse gallery -->
+    <section id="ch-2" data-ch class="bg-obsidian text-ivory pb-24 md:pb-32">
+      {(films.length > 0 || photos.length > 0) ? (
+        <WorkGallery title={sub.name} photos={photos} films={films} />
+      ) : (
+        <div class="editorial-container space-y-4">
+          <p class="type-label text-crimson">02 · The Work</p>
+          <p class="type-body text-ivory/60 max-w-xl">New work for this service is being edited. Ask us for recent examples on <a href={SITE.whatsapp} class="underline hover:text-ivory">WhatsApp</a> or see our <a href={SITE.instagram} class="underline hover:text-ivory">Instagram</a>.</p>
+        </div>
+      )}
+    </section>
+
+    <!-- Review interlude -->
+    <section class="relative bg-burgundy text-ivory py-20 md:py-28 overflow-hidden">
+      <div aria-hidden="true" class="absolute inset-0" style="background: linear-gradient(135deg, rgba(104,22,38,0.95) 0%, rgba(19,12,15,0.95) 70%);"></div>
+      <figure class="relative editorial-container max-w-4xl text-center space-y-6">
+        <p class="text-[#FBBC04] tracking-[0.3em]" aria-label={`${REVIEWS.rating} out of 5`}>★★★★★</p>
+        <blockquote class="font-display text-[clamp(1.6rem,3vw,2.6rem)] leading-snug">“{quote.text}”</blockquote>
+        <figcaption class="type-label text-ivory/70">{quote.name} · Google review</figcaption>
+      </figure>
+    </section>
+
+    <!-- 3. The details -->
+    <section id="ch-3" data-ch class="bg-obsidian text-ivory py-24 md:py-32">
+      <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div class="lg:col-span-4 space-y-4">
+          <p class="type-label text-crimson">03 · The Details</p>
+          <h2 class="type-section text-ivory">WHAT YOU <span class="text-crimson">RECEIVE.</span></h2>
+        </div>
+        <ol class="lg:col-span-8 divide-y divide-border-gray border-y border-border-gray">
+          {sub.highlights.map((h, i) => (
+            <li class="grid grid-cols-[4rem_1fr] items-baseline gap-4 py-7">
+              <span class="font-display text-4xl font-semibold text-crimson/80 tabular-nums">{pad(i + 1)}</span>
+              <span class="font-display text-2xl md:text-3xl text-ivory">{h}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Book -->
+    <section id="ch-4" class="relative min-h-[70svh] flex items-center overflow-hidden bg-obsidian">
+      {cover && <img src={cover} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-35" />}
+      <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/80 to-obsidian/30"></div>
+      <div class="relative editorial-container py-24 space-y-8">
+        <p class="type-label text-crimson">04 · Book</p>
+        <h2 class="font-display font-semibold uppercase leading-[0.92] tracking-tight text-ivory text-[clamp(2.6rem,6vw,5.5rem)] max-w-4xl">Your day deserves this <span class="text-crimson">{sub.name.toLowerCase()}.</span></h2>
+        <div class="flex flex-wrap gap-3">
+          <a href={book} class="inline-flex min-h-[52px] items-center bg-crimson text-ivory text-xs font-semibold tracking-[0.14em] uppercase px-7 rounded-[2px] hover:bg-burgundy">Check my date →</a>
+          <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[52px] items-center border border-ivory/40 text-ivory text-xs font-semibold tracking-[0.14em] uppercase px-7 rounded-[2px] hover:border-ivory">WhatsApp {SITE.phone}</a>
+        </div>
+        <nav aria-label="Previous and next" class="grid grid-cols-2 gap-6 border-t border-ivory/15 pt-8 max-w-3xl">
+          <a href={`/services/${s.slug}/${prev.slug}/`} class="group flex items-center gap-4">
+            {thumb(prev) && <img src={thumb(prev)} alt="" class="size-16 rounded-[4px] object-cover" />}
+            <span><span class="type-label text-stone">← Previous</span><span class="block font-display text-lg text-ivory group-hover:text-crimson">{prev.name}</span></span>
+          </a>
+          <a href={`/services/${s.slug}/${next.slug}/`} class="group flex items-center justify-end gap-4 text-right">
+            <span><span class="type-label text-stone">Next →</span><span class="block font-display text-lg text-ivory group-hover:text-crimson">{next.name}</span></span>
+            {thumb(next) && <img src={thumb(next)} alt="" class="size-16 rounded-[4px] object-cover" />}
+          </a>
+        </nav>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .kenburns { animation: kb 18s ease-in-out infinite alternate; }
+    @keyframes kb { from { transform: scale(1.05); } to { transform: scale(1.15) translate(-1.5%, -1.5%); } }
+    @media (prefers-reduced-motion: reduce) { .kenburns { animation: none; } }
+  </style>
+  <script>
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hero = document.querySelector<HTMLVideoElement>('video[data-hero]');
+    if (hero && reduce) { hero.pause(); hero.removeAttribute('autoplay'); }
+    if (!reduce) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: 0.5 });
+      document.querySelectorAll('video[data-auto]').forEach((v) => io.observe(v));
+    }
+    const links = document.querySelectorAll<HTMLElement>('[data-ch-link]');
+    const spy = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const i = (e.target as HTMLElement).id.replace('ch-', '');
+      links.forEach((l) => l.toggleAttribute('aria-current', l.dataset.chLink === i));
+      links.forEach((l) => l.dataset.chLink === i && l.setAttribute('aria-current', 'true'));
+    }), { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('[data-ch]').forEach((c) => spy.observe(c));
+  </script>
+</Site>

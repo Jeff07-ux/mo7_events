@@ -1,0 +1,90 @@
+---
+// Scroll Craft round 2: "quiet luxury" polish for the homepage (brief: scrollcraft/builds/mo7-quiet/BRIEF.md).
+// Owner limits: no scroll-controlled video, no pinning, no layout changes, very little movement, hero untouched.
+// Effects (all transform/opacity, once per element, off for reduced motion, content visible without JS):
+//   rise    section headings and their lead paragraph lift 14px and fade in
+//   settle  section images ease from scale 1.04 to 1 and fade in
+//   line    signature "hairline draw": a thin logo-red line draws under each section heading
+//   depth   behind-the-scenes images drift at slightly different rates (max ~28px)
+---
+<style is:global>
+  .qm-ready .qm-rise { opacity: 0; transform: translateY(14px); }
+  .qm-ready .qm-rise.qm-in { opacity: 1; transform: none; transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), transform 1.1s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--qm-d, 0ms); }
+
+  .qm-ready .qm-settle { opacity: 0; transform: scale(1.04); }
+  .qm-ready .qm-settle.qm-in { opacity: 1; transform: none; transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--qm-d, 0ms); }
+
+  .qm-line { position: relative; }
+  .qm-line::after { content: ""; position: absolute; left: 0; bottom: -0.45em; height: 1px; width: 4.5rem; background: #dc343c; transform-origin: left; }
+  .qm-ready .qm-line::after { transform: scaleX(0); }
+  .qm-ready .qm-line.qm-in::after { transform: scaleX(1); transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s; }
+
+  .qm-depth { will-change: transform; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qm-ready .qm-rise, .qm-ready .qm-settle { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .qm-ready .qm-line::after { transform: scaleX(1) !important; transition: none !important; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HERO = '#home';
+
+  // Mark an element so the site's motion-off rule lets its transition run.
+  const mark = (el: Element, cls: string, delay = 0) => {
+    if (el.closest(HERO)) return;
+    el.classList.add('allow-motion', cls);
+    if (delay) (el as HTMLElement).style.setProperty('--qm-d', `${delay}ms`);
+  };
+
+  const setup = () => {
+    // Headings + their first paragraph
+    document.querySelectorAll('main section h2').forEach((h) => {
+      mark(h, 'qm-rise');
+      mark(h, 'qm-line');
+      const p = h.parentElement?.querySelector(':scope > p, :scope + p');
+      if (p) mark(p, 'qm-rise', 140);
+    });
+    // Section images (not the hero, not service reels which already have their own entrance)
+    const imgs = document.querySelectorAll('#about img, #portfolio-grid img, #experiences img, #behind-the-scenes img');
+    imgs.forEach((img, i) => mark(img, 'qm-settle', (i % 3) * 90));
+  };
+
+  if (!reduce && 'IntersectionObserver' in window) {
+    setup();
+    document.documentElement.classList.add('qm-ready');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('qm-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    const watch = () => document.querySelectorAll('.qm-rise:not(.qm-in), .qm-settle:not(.qm-in), .qm-line:not(.qm-in)').forEach((el) => io.observe(el));
+    watch();
+    // The portfolio grid is rendered by script and re-rendered by its filters: pick up new tiles.
+    const grid = document.getElementById('portfolio-grid');
+    if (grid) new MutationObserver(() => {
+      grid.querySelectorAll('img:not(.qm-settle)').forEach((img, i) => mark(img, 'qm-settle', (i % 3) * 90));
+      watch();
+    }).observe(grid, { childList: true, subtree: true });
+
+    // Gentle depth on the behind-the-scenes photos only (translateY, capped).
+    const depth = [...document.querySelectorAll<HTMLElement>('#behind-the-scenes .media-frame')];
+    const rates = [-0.05, 0.04, -0.03];
+    depth.forEach((el) => el.classList.add('allow-motion', 'qm-depth'));
+    let ticking = false;
+    const tick = () => {
+      ticking = false;
+      const vh = innerHeight;
+      depth.forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        const off = (r.top + r.height / 2 - vh / 2) * rates[i % rates.length];
+        el.style.transform = `translate3d(0, ${Math.max(-28, Math.min(28, off)).toFixed(1)}px, 0)`;
+      });
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
+    tick();
+  } else {
+    // Static: hairlines shown, nothing hidden.
+    document.querySelectorAll('main section h2').forEach((h) => { if (!h.closest(HERO)) h.classList.add('qm-line'); });
+  }
+</script>

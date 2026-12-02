@@ -200,8 +200,8 @@
   "4495070700743505": {
     "src": "/media/video/4495070700743505.mp4",
     "poster": "/media/video/4495070700743505.jpg",
-    "width": 720,
-    "height": 1280,
+    "width": 1280,
+    "height": 720,
     "duration": 215,
     "date": "20261120",
     "facebook": "https://www.facebook.com/reel/4495070700743505"
@@ -218,8 +218,8 @@
   "1504450694938006": {
     "src": "/media/video/1504450694938006.mp4",
     "poster": "/media/video/1504450694938006.jpg",
-    "width": 720,
-    "height": 1280,
+    "width": 1280,
+    "height": 720,
     "duration": 27,
     "date": "20261125",
     "facebook": "https://www.facebook.com/reel/1504450694938006"

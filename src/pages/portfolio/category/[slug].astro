@@ -14,7 +14,7 @@ const { category: c } = Astro.props as { category: (typeof CATEGORIES)[number] }
 const projects = projectsByCategory(c.slug);
 const used = SERVICES.filter((s) => projects.some((p) => p.services.includes(s.slug)));
 ---
-<Site title={`${c.name} — Portfolio`} description={`${c.name} by MO7Events in Marrakech. ${c.intro}`}>
+<Site title={`${c.name} — Portfolio`} description={`${c.name} by MO7Events in Morocco and worldwide. ${c.intro}`}>
   <section class="bg-obsidian py-20 md:py-28">
     <div class="editorial-container space-y-10">
       <div class="space-y-8">

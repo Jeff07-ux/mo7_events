@@ -1,45 +1,108 @@
 ---
 import Site from '../../layouts/Site.astro';
-import Media from '../../components/Media.astro';
 import Label from '../../components/Label.astro';
+import SubServiceGrid from '../../components/SubServiceGrid.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import { SERVICES } from '../../data/services';
+import { SUB_SERVICES } from '../../data/subServices';
 import { projectsByService } from '../../data/projects';
-import { ASSET_MANIFEST as A } from '../../original/config/assets';
+const total = Object.values(SUB_SERVICES).flat().length;
 ---
-<Site title="Services" description="Photography & film, wedding films, drone, Magic Mirror, 360° video booth, photo booth and corporate event coverage in Marrakech and worldwide.">
-  <section class="bg-obsidian py-20 md:py-28">
+<Site title="Services" description="Photography & film, wedding films, drone, Magic Mirror, 360° video booth, photo booth and corporate event coverage across Morocco and worldwide.">
+  <!-- Intro -->
+  <section class="bg-obsidian pt-20 md:pt-28 pb-14">
     <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
       <div class="lg:col-span-8 space-y-8">
-        <Label num="03" parts={['Capabilities', `${SERVICES.length} Services`]} />
+        <Label num="03" parts={['What we do', `${SERVICES.length} Services`, `${total} Specialities`]} />
         <h1 class="type-hero text-ivory">CRAFTED FOR MOMENTS OF <span class="text-crimson">SCALE &amp; INTIMACY.</span></h1>
       </div>
-      <p class="lg:col-span-4 type-body text-ivory/75">Visual storytelling, interactive guest engagement and end-to-end event coverage for Marrakech and international venues. Combine them freely.</p>
+      <p class="lg:col-span-4 type-body text-ivory/75">Seven disciplines under one roof. Each chapter below lists exactly what we deliver, so you can build the right coverage for your event.</p>
     </div>
   </section>
 
-  <section class="bg-obsidian pb-20 md:pb-28 border-t border-border-gray">
-    <div class="editorial-container divide-y divide-border-gray">
-      {SERVICES.map((s, i) => {
-        const n = String(i + 1).padStart(2, '0');
-        const count = projectsByService(s.slug).length;
-        return (
-          <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-14 md:py-20">
-            <a href={`/services/${s.slug}/`} tabindex="-1" aria-hidden="true" class:list={['lg:col-span-6 block', i % 2 && 'lg:order-2 lg:col-start-7']}>
-              <Media src={A[s.assetKey].src} alt={A[s.assetKey].alt} label={`${n} · ${s.name}`} class="aspect-[16/11] border border-border-gray" />
+  <!-- Sticky chapter index (progress) -->
+  <nav aria-label="Service chapters" class="sticky top-[60px] z-30 bg-obsidian/90 backdrop-blur-md border-y border-border-gray">
+    <div class="editorial-container">
+      <ol id="chapter-nav" class="flex gap-6 overflow-x-auto py-3.5 [scrollbar-width:none]">
+        {SERVICES.map((s, i) => (
+          <li class="shrink-0">
+            <a href={`#${s.slug}`} data-chapter-link={s.slug} class="type-label text-stone hover:text-ivory inline-flex min-h-[32px] items-center gap-2 border-b-2 border-transparent pb-1 aria-[current=true]:text-ivory aria-[current=true]:border-crimson">
+              <span class="text-crimson">{String(i + 1).padStart(2, '0')}</span>{s.name}
             </a>
-            <div class:list={['lg:col-span-5 space-y-5', i % 2 ? 'lg:order-1' : 'lg:col-start-8']}>
-              <div class="flex items-center gap-3 type-label text-stone"><span class="text-crimson">{n}</span><span>{s.tagline}</span></div>
-              <h2 class="type-service text-ivory"><a href={`/services/${s.slug}/`} class="hover:text-crimson">{s.name.toUpperCase()}</a></h2>
-              <p class="type-body text-ivory/80">{s.summary}</p>
-              <p class="type-label text-stone">{s.idealFor.join(' · ')}</p>
-              <a href={`/services/${s.slug}/`} class="inline-flex items-center gap-2 border border-ivory/35 text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3.5 rounded-[2px] hover:border-ivory">Explore{count ? ` · ${count} project${count > 1 ? 's' : ''}` : ''} →</a>
-            </div>
-          </article>
-        );
-      })}
+          </li>
+        ))}
+      </ol>
     </div>
-  </section>
+  </nav>
 
-  <ContactCta />
+  <!-- Chapters -->
+  {SERVICES.map((s, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    const ivory = i % 2 === 1;
+    const count = projectsByService(s.slug).length;
+    const subs = SUB_SERVICES[s.slug]?.length ?? 0;
+    return (
+      <section id={s.slug} data-chapter class:list={['scroll-mt-16 py-20 md:py-28', ivory ? 'bg-ivory text-obsidian' : 'bg-obsidian text-ivory']}>
+        <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+          <!-- Chapter intro (sticky on desktop) -->
+          <header class="lg:col-span-4">
+            <div class="lg:sticky lg:top-36 space-y-6">
+              <div class="flex items-baseline gap-4">
+                <span class="font-display font-semibold text-6xl md:text-7xl leading-none text-crimson tabular-nums">{n}</span>
+                <span class:list={['type-label', ivory ? 'text-ivory-muted' : 'text-stone']}>{s.tagline}</span>
+              </div>
+              <h2 class:list={['type-service', ivory ? 'text-obsidian' : 'text-ivory']}>{s.name.toUpperCase()}</h2>
+              <p class:list={['type-body', ivory ? 'text-obsidian/75' : 'text-ivory/75']}>{s.summary}</p>
+              <dl class:list={['grid grid-cols-2 gap-4 border-t pt-5', ivory ? 'border-ivory-border' : 'border-border-gray']}>
+                <div><dt class:list={['type-label', ivory ? 'text-ivory-muted' : 'text-stone']}>Included</dt><dd class="font-display text-2xl mt-1">{subs}</dd></div>
+                <div><dt class:list={['type-label', ivory ? 'text-ivory-muted' : 'text-stone']}>Projects</dt><dd class="font-display text-2xl mt-1">{count}</dd></div>
+              </dl>
+              <p class:list={['type-label leading-relaxed', ivory ? 'text-ivory-muted' : 'text-stone']}>Ideal for · {s.idealFor.join(' · ')}</p>
+              <div class="flex flex-wrap gap-3">
+                <a href={`/contact/?service=${encodeURIComponent(s.name)}`} class="inline-flex min-h-[44px] items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3 rounded-[2px] hover:bg-burgundy">Book {n}</a>
+                <a href={`/services/${s.slug}/`} class:list={['inline-flex min-h-[44px] items-center gap-2 border text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3 rounded-[2px]', ivory ? 'border-obsidian/30 text-obsidian hover:border-obsidian' : 'border-ivory/35 text-ivory hover:border-ivory']}>Details →</a>
+              </div>
+            </div>
+          </header>
+
+          <!-- Sub-services -->
+          <div class="lg:col-span-8">
+            <SubServiceGrid slug={s.slug} service={s.name} ivory={ivory} />
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <ContactCta lead="NOT SURE WHAT YOU NEED?" accent="WE'LL BUILD IT WITH YOU." />
+
+  <script>
+    // Staggered reveal for sub-service cards (skipped for reduced motion: cards stay visible).
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && 'IntersectionObserver' in window) {
+      document.documentElement.classList.add('js-reveal');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      document.querySelectorAll('.reveal-item').forEach((el) => io.observe(el));
+    }
+
+    // Chapter progress: highlight the service in view.
+    const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]')].map((a) => [a.dataset.chapterLink, a]));
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => a.removeAttribute('aria-current'));
+        const a = links.get(e.target.id);
+        if (a) {
+          a.setAttribute('aria-current', 'true');
+          // Scroll the chip row horizontally only; scrollIntoView would also move the page.
+          const row = document.getElementById('chapter-nav');
+          const li = a.parentElement as HTMLElement;
+          if (row) row.scrollTo({ left: li.offsetLeft - row.clientWidth / 2 + li.clientWidth / 2, behavior: 'smooth' });
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('[data-chapter]').forEach((s) => spy.observe(s));
+  </script>
 </Site>

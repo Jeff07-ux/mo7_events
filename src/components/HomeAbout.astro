@@ -1,0 +1,54 @@
+---
+// Homepage section 02 — short, premium "About the studio".
+// Pattern (UI UX Pro Max, Trust & Authority): mission line → founder credibility → proof → one clear CTA.
+// Long version kept in site/_backup/HomeAbout-long.astro.
+import { SITE } from '../data/site';
+import { REVIEWS } from '../data/reviews';
+const proof = [
+  { v: SITE.followers, l: 'Followers' },
+  { v: `${REVIEWS.rating.toFixed(1)}★`, l: `Google · ${REVIEWS.count} reviews` },
+  { v: '4', l: 'Services · one team' },
+];
+---
+<section id="about" class="allow-motion bg-ivory text-obsidian py-20 md:py-28">
+  <div class="mx-auto max-w-[1200px] px-[22px] md:px-10 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14 items-center">
+    <!-- Founder portrait -->
+    <figure class="md:col-span-5 relative">
+      <div class="aspect-[4/5] overflow-hidden rounded-[2px] bg-obsidian">
+        <img src="/media/founder.webp" alt={`${SITE.owner}, founder of MO7Events`} width="900" height="900" loading="lazy" decoding="async" class="h-full w-full object-cover object-top grayscale" />
+      </div>
+      <figcaption class="absolute -bottom-5 left-5 right-5 md:left-8 md:right-auto bg-obsidian text-ivory px-5 py-4 rounded-[2px]">
+        <p class="text-[10px] tracking-[0.28em] uppercase text-crimson">Founder</p>
+        <p class="font-display text-lg font-medium mt-1">{SITE.owner}</p>
+      </figcaption>
+    </figure>
+
+    <!-- Mission + proof + CTA -->
+    <div class="md:col-span-7 md:pl-4 space-y-8 pt-6 md:pt-0">
+      <p class="flex items-center gap-3 text-[11px] tracking-[0.28em] uppercase text-ivory-muted">
+        <span aria-hidden="true" class="h-px w-8 bg-crimson"></span>About the studio
+      </p>
+      <h2 class="font-display font-medium text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] tracking-[-0.02em]">
+        We don’t just document events. <span class="text-crimson">We preserve the feeling.</span>
+      </h2>
+      <p class="text-[16px] leading-relaxed text-obsidian/75 max-w-xl">
+        MO7Events is a studio based in Marrakech, founded by {SITE.owner}. One team for photography, film,
+        event planning and guest experiences, working across Morocco and worldwide.
+      </p>
+
+      <dl class="grid grid-cols-3 border-y border-ivory-border">
+        {proof.map((p) => (
+          <div class="py-5 pr-3 border-r border-ivory-border last:border-r-0 [&:not(:first-child)]:pl-4 md:[&:not(:first-child)]:pl-6">
+            <dd class="font-display text-2xl md:text-[1.75rem] font-medium tracking-tight">{p.v}</dd>
+            <dt class="mt-1 text-[10px] md:text-[11px] tracking-[0.2em] uppercase text-ivory-muted">{p.l}</dt>
+          </div>
+        ))}
+      </dl>
+
+      <div class="flex flex-wrap items-center gap-6">
+        <a href="/about/" class="inline-flex min-h-[44px] items-center bg-obsidian text-ivory text-[11px] font-semibold tracking-[0.2em] uppercase px-6 rounded-[2px] hover:bg-crimson transition-colors duration-200">Our story →</a>
+        <a href="#services" class="text-[11px] tracking-[0.2em] uppercase text-obsidian underline decoration-obsidian/30 underline-offset-[6px] hover:decoration-crimson transition-colors duration-200">See what we do</a>
+      </div>
+    </div>
+  </div>
+</section>

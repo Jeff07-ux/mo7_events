@@ -1,0 +1,122 @@
+---
+// VARIANT C — "Quiet Luxury" (preview for Magic Mirror only; noindex, not in sitemap).
+// Swiss-minimal: smaller type, framed film (not full-bleed), hairlines, facts in small caps,
+// generous white space, restrained colour. Gallery = two-row glimpse (compact heading).
+import Site from '../../layouts/Site.astro';
+import WorkGallery from '../../components/WorkGallery.astro';
+import { SERVICES } from '../../data/services';
+import { subBySlug } from '../../data/subServices';
+import { REVIEWS } from '../../data/reviews';
+import { SITE } from '../../data/site';
+import { subMedia, pad } from '../../lib/subMedia';
+
+const s = SERVICES.find((x) => x.slug === 'magic-photobooth')!;
+const sub = subBySlug(s.slug, 'magic-mirror')!;
+const index = 0;
+const { siblings, photos, films, cover, next, book, thumb } = subMedia(s, sub, index);
+const quote = REVIEWS.items[0];
+const facts = [
+  ['Service', s.name],
+  ['Format', 'Full-length mirror · instant prints'],
+  ['Ideal for', s.idealFor.slice(0, 3).join(', ')],
+  ['Where', 'Marrakech & worldwide'],
+];
+---
+<Site title={`${sub.name} — Variant C`} description={sub.desc}>
+  <div class="fixed bottom-4 left-4 z-50 rounded-full bg-ivory px-4 py-2 type-label text-obsidian shadow-xl">Variant C · Quiet Luxury</div>
+
+  <!-- Hero: small, precise type above a framed film -->
+  <section class="allow-motion bg-obsidian text-ivory pt-14 md:pt-20">
+    <div class="mx-auto max-w-[1200px] px-[22px] md:px-10">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-[11px] tracking-[0.22em] uppercase text-stone">
+        <a href="/services/" class="hover:text-ivory transition-colors duration-200">Services</a><span aria-hidden="true">/</span>
+        <a href={`/services/${s.slug}/`} class="hover:text-ivory transition-colors duration-200">{s.name}</a><span aria-hidden="true">/</span>
+        <span class="text-ivory" aria-current="page">{sub.name}</span>
+      </nav>
+
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-end">
+        <div class="md:col-span-7 space-y-5">
+          <p class="text-[11px] tracking-[0.28em] uppercase text-crimson">{pad(index + 1)} — {s.name}</p>
+          <h1 class="font-display font-medium text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.02] tracking-[-0.02em]">{sub.name}</h1>
+        </div>
+        <div class="md:col-span-5 space-y-6">
+          <p class="text-[15px] leading-relaxed text-ivory/75">{sub.intro[0]}</p>
+          <div class="flex flex-wrap items-center gap-5">
+            <a href={book} class="inline-flex min-h-[44px] items-center bg-ivory text-obsidian text-[11px] font-semibold tracking-[0.2em] uppercase px-6 rounded-full hover:bg-crimson hover:text-ivory transition-colors duration-200">Reserve a date</a>
+            <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" class="text-[11px] tracking-[0.2em] uppercase text-ivory/80 underline decoration-ivory/30 underline-offset-[6px] hover:text-ivory hover:decoration-crimson transition-colors duration-200">WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Framed film -->
+      <figure class="mt-14 overflow-hidden rounded-[2px] border border-ivory/10 bg-charcoal aspect-[16/9]">
+        {films[0] ? (
+          <video data-auto muted loop playsinline preload="metadata" poster={films[0].poster} aria-label={`${sub.name} film`} class="h-full w-full object-cover"><source src={films[0].src} type="video/mp4" /></video>
+        ) : cover && <img src={cover} alt={sub.name} class="h-full w-full object-cover" />}
+      </figure>
+
+      <!-- Facts -->
+      <dl class="grid grid-cols-2 md:grid-cols-4 border-b border-ivory/10">
+        {facts.map(([k, v]) => (
+          <div class="border-r border-ivory/10 last:border-r-0 py-6 pr-4 md:pl-6 md:first:pl-0">
+            <dt class="text-[10px] tracking-[0.28em] uppercase text-stone">{k}</dt>
+            <dd class="mt-2 text-[14px] text-ivory">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="allow-motion bg-obsidian text-ivory py-20 md:py-28">
+    <WorkGallery title={sub.name} photos={photos} films={films.slice(1)} compact label="The work" />
+  </section>
+
+  <!-- What you receive + quote -->
+  <section class="allow-motion bg-ivory text-obsidian py-20 md:py-28">
+    <div class="mx-auto max-w-[1200px] px-[22px] md:px-10 grid grid-cols-1 md:grid-cols-12 gap-12">
+      <div class="md:col-span-5 space-y-6">
+        <p class="text-[11px] tracking-[0.28em] uppercase text-ivory-muted">What you receive</p>
+        <ul class="border-t border-ivory-border">
+          {sub.highlights.map((h, i) => (
+            <li class="flex items-baseline gap-5 border-b border-ivory-border py-4">
+              <span class="text-[11px] tracking-[0.2em] text-crimson tabular-nums">{pad(i + 1)}</span>
+              <span class="text-[16px]">{h}</span>
+            </li>
+          ))}
+        </ul>
+        {sub.intro[1] && <p class="text-[15px] leading-relaxed text-obsidian/70">{sub.intro[1]}</p>}
+      </div>
+      <figure class="md:col-span-6 md:col-start-7 self-center space-y-5">
+        <p class="text-[#FBBC04] text-sm tracking-[0.3em]" aria-label={`${REVIEWS.rating} out of 5`}>★★★★★</p>
+        <blockquote class="font-display text-[clamp(1.4rem,2.2vw,1.9rem)] leading-snug">“{quote.text}”</blockquote>
+        <figcaption class="text-[11px] tracking-[0.22em] uppercase text-ivory-muted">{quote.name} · Google · {REVIEWS.rating.toFixed(1)} from {REVIEWS.count} reviews</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Continue -->
+  <section class="allow-motion bg-obsidian text-ivory py-20">
+    <div class="mx-auto max-w-[1200px] px-[22px] md:px-10 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+      <div class="md:col-span-6 space-y-5">
+        <h2 class="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-medium leading-tight tracking-tight">Make it part of your day.</h2>
+        <p class="text-[15px] text-ivory/70 max-w-md">Tell us your date and venue. We reply with a proposal for {sub.name.toLowerCase()} and anything else you need.</p>
+        <a href={book} class="inline-flex min-h-[44px] items-center bg-crimson text-ivory text-[11px] font-semibold tracking-[0.2em] uppercase px-6 rounded-full hover:bg-burgundy transition-colors duration-200">Reserve a date</a>
+      </div>
+      <a href={`/services/${s.slug}/${next.slug}/`} class="md:col-span-5 md:col-start-8 group flex items-center gap-5 border-t border-ivory/10 pt-6">
+        {thumb(next) && <img src={thumb(next)} alt="" class="size-20 rounded-[2px] object-cover" />}
+        <span>
+          <span class="block text-[10px] tracking-[0.28em] uppercase text-stone">Next · {pad(siblings.indexOf(next) + 1)}</span>
+          <span class="block font-display text-xl mt-1 group-hover:text-crimson transition-colors duration-200">{next.name} →</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: 0.4 });
+      document.querySelectorAll('video[data-auto]').forEach((v) => io.observe(v));
+    }
+  </script>
+</Site>

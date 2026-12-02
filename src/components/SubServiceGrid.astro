@@ -1,0 +1,81 @@
+---
+// Bento grid of sub-services for one service.
+// Photo cards lead (first one is featured 2×2); text-only cards follow as numbered tiles.
+// Each card has a visible "Enquire" link so the action never depends on hover.
+import { SUB_SERVICES, subThumb } from '../data/subServices';
+import MEDIA from '../data/media.json';
+
+interface Props { slug: string; service: string; ivory?: boolean }
+const { slug, service, ivory = false } = Astro.props;
+const M = MEDIA as Record<string, { src: string; sm: string }>;
+
+const all = (SUB_SERVICES[slug] ?? []).map((s, i) => ({ ...s, n: String(i + 1).padStart(2, '0'), img: subThumb(s) }));
+const withImg = all.filter((s) => s.img);
+const textOnly = all.filter((s) => !s.img);
+const bento = withImg.length >= 3; // enough photos for a featured layout
+
+// Spans for the bento layout on large screens (3 columns): feature 2×2, two 1×1 beside it,
+// then rows of three; a lone leftover spans the full row, two leftovers split 2 + 1.
+const spanFor = (i: number, total: number) => {
+  if (i === 0) return 'sm:col-span-2 lg:col-span-2 lg:row-span-2';
+  if (i < 3) return '';
+  const rest = total - 3;
+  const pos = i - 3;
+  const lastRowStart = rest - (rest % 3);
+  if (pos >= lastRowStart && rest % 3 === 1) return 'sm:col-span-2 lg:col-span-3';
+  if (pos >= lastRowStart && rest % 3 === 2 && pos === lastRowStart) return 'lg:col-span-2';
+  return '';
+};
+const enquire = (name: string) => `/contact/?service=${encodeURIComponent(service)}&topic=${encodeURIComponent(name)}`;
+const tone = ivory
+  ? { tile: 'bg-white border-ivory-border hover:border-obsidian/40', title: 'text-obsidian', body: 'text-obsidian/70', label: 'text-ivory-muted', ghost: 'text-obsidian/[0.06]' }
+  : { tile: 'bg-charcoal border-border-gray hover:border-ivory/30', title: 'text-ivory', body: 'text-ivory/70', label: 'text-stone', ghost: 'text-ivory/[0.06]' };
+---
+<div class="allow-motion">
+  {withImg.length > 0 && (
+    <ul class:list={['grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5', bento ? 'lg:grid-cols-3 lg:auto-rows-[minmax(240px,1fr)]' : 'lg:grid-cols-3']} data-reveal-group>
+      {withImg.map((s, i) => (
+        <li class:list={['reveal-item group relative overflow-hidden rounded-[4px] bg-obsidian min-h-[300px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-crimson', bento && spanFor(i, withImg.length)]} style={`--i:${i}`}>
+          <img src={i === 0 && bento ? s.img!.src : s.img!.sm} alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]" />
+          <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/55 to-obsidian/0"></div>
+          <a href={`/services/${slug}/${s.slug}/`} tabindex="-1" aria-hidden="true" class="absolute inset-0 z-[1]"></a>
+          <div class="relative z-[2] flex h-full flex-col justify-between p-5 md:p-6 pointer-events-none">
+            <div class="flex items-center justify-between">
+              <span aria-hidden="true" class="h-px w-10 bg-crimson transition-all duration-300 group-hover:w-16"></span>
+            </div>
+            <div class="space-y-2.5 max-w-md">
+              <h3 class:list={['font-display font-medium text-ivory leading-tight', i === 0 && bento ? 'text-2xl md:text-4xl' : 'text-xl md:text-2xl']}><a href={`/services/${slug}/${s.slug}/`} class="pointer-events-auto group-hover:text-crimson focus-visible:outline-none">{s.name}</a></h3>
+              <p class="text-sm leading-relaxed text-ivory/80">{s.desc}</p>
+              <a href={enquire(s.name)} class="pointer-events-auto inline-flex min-h-[44px] items-center gap-2 type-label text-ivory hover:text-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson">
+                Enquire <span aria-hidden="true" class="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                <span class="sr-only">about {s.name}</span>
+              </a>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {textOnly.length > 0 && (
+    <ul class:list={['grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5', withImg.length ? 'mt-4 md:mt-5' : '', textOnly.length >= 4 ? 'lg:grid-cols-4' : textOnly.length === 3 ? 'lg:grid-cols-3' : textOnly.length === 2 ? 'lg:grid-cols-2' : 'sm:grid-cols-1']} data-reveal-group>
+      {textOnly.map((s, i) => (
+        <li class:list={['reveal-item group relative flex min-h-[220px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-crimson flex-col justify-between overflow-hidden rounded-[4px] border p-5 md:p-6 transition-colors duration-300', tone.tile]} style={`--i:${i + withImg.length}`}>
+          <span aria-hidden="true" class:list={['pointer-events-none absolute -right-2 -top-6 font-display font-semibold text-[7rem] leading-none tabular-nums', tone.ghost]}>{s.n}</span>
+          <a href={`/services/${slug}/${s.slug}/`} tabindex="-1" aria-hidden="true" class="absolute inset-0 z-[1]"></a>
+          <div class="flex items-center gap-3">
+            <span class="type-label text-crimson">{s.n}</span>
+            <span aria-hidden="true" class="h-px w-8 bg-crimson transition-all duration-300 group-hover:w-14"></span>
+          </div>
+          <div class="relative z-[2] space-y-2.5 pointer-events-none">
+            <h3 class:list={['font-display font-medium text-xl leading-tight', tone.title]}><a href={`/services/${slug}/${s.slug}/`} class="pointer-events-auto group-hover:text-crimson focus-visible:outline-none">{s.name}</a></h3>
+            <p class:list={['text-sm leading-relaxed', tone.body]}>{s.desc}</p>
+            <a href={enquire(s.name)} class:list={['pointer-events-auto inline-flex min-h-[44px] items-center gap-2 type-label hover:text-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson', tone.title]}>
+              Enquire <span aria-hidden="true">→</span><span class="sr-only">about {s.name}</span>
+            </a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

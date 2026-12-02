@@ -1,20 +1,44 @@
 ---
-// Plays one MO7Events film. Loads only metadata until the visitor presses play.
+// One MO7Events film. Autoplays muted and looping while on screen, pauses off screen.
+// Controls stay visible so visitors can pause or unmute. Reduced-motion visitors get click-to-play.
 import VIDEOS from '../data/videos.json';
-interface Props { id: string; title: string; class?: string; ivory?: boolean }
-const { id, title, class: cls = '', ivory = false } = Astro.props;
+interface Props { id: string; title: string; class?: string; ivory?: boolean; bare?: boolean }
+const { id, title, class: cls = '', ivory = false, bare = false } = Astro.props;
 const v = (VIDEOS as Record<string, { src: string; poster: string; width: number; height: number; duration: number }>)[id];
 const mins = v ? `${Math.floor(v.duration / 60)}:${String(v.duration % 60).padStart(2, '0')}` : '';
 ---
 {v && (
   <figure class:list={['flex flex-col gap-3', cls]}>
-    <div class:list={['media-frame', ivory && 'media-frame--ivory']} style={`aspect-ratio:${v.width}/${v.height}`}>
-      <video controls playsinline preload="none" poster={v.poster} width={v.width} height={v.height} class="w-full h-full object-cover bg-obsidian" aria-label={title}>
+    <div class:list={['media-frame relative', ivory && 'media-frame--ivory', bare && 'h-full']} style={bare ? '' : `aspect-ratio:${v.width}/${v.height}`}>
+      <video data-autoplay muted loop playsinline controls preload="none" poster={v.poster} width={v.width} height={v.height} class="w-full h-full object-cover bg-obsidian" aria-label={title}>
         <source src={v.src} type="video/mp4" />
       </video>
     </div>
-    <figcaption class:list={['flex items-center justify-between gap-3 type-label', ivory ? 'text-ivory-muted' : 'text-stone']}>
-      <span>{title}</span><span class="tabular-nums">{mins}</span>
-    </figcaption>
+    {!bare && (
+      <figcaption class:list={['flex items-center justify-between gap-3 type-label', ivory ? 'text-ivory-muted' : 'text-stone']}>
+        <span>{title}</span><span class="tabular-nums">{mins}</span>
+      </figcaption>
+    )}
   </figure>
 )}
+
+<script>
+  // Play muted films while visible; pause when scrolled away to save data and CPU.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting) { if (v.dataset.userPaused !== '1') v.play().catch(() => {}); }
+        else if (!v.paused) { v.dataset.autoPaused = '1'; v.pause(); }
+      });
+    }, { threshold: 0.35 });
+    vids.forEach((v) => {
+      // Respect a visitor's own pause: don't restart that film automatically.
+      v.addEventListener('pause', () => { if (v.dataset.autoPaused === '1') v.dataset.autoPaused = ''; else v.dataset.userPaused = '1'; });
+      v.addEventListener('play', () => { v.dataset.userPaused = ''; });
+      io.observe(v);
+    });
+  }
+</script>

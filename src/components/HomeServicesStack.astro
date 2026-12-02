@@ -1,0 +1,81 @@
+---
+// Homepage services: the four main services stacked, one block each (no tabs).
+// Each block = feature photo card (sticky on desktop) beside a grid of sub-service cards.
+import { SERVICES as ALL_SERVICES } from '../data/services';
+import { SUB_SERVICES } from '../data/subServices';
+import ServiceBlock from './ServiceBlock.astro';
+// Homepage order: Event Planning first, then Photography & Videography, then the rest.
+const HOME_ORDER = ['event-planning', 'photography-videography'];
+const SERVICES = [...ALL_SERVICES].sort((a, b) => (HOME_ORDER.indexOf(a.slug) + 1 || 99) - (HOME_ORDER.indexOf(b.slug) + 1 || 99));
+const GUEST_SLUGS = ['magic-photobooth', 'video-booth-360'];
+const CORE = SERVICES.filter((s) => !GUEST_SLUGS.includes(s.slug));
+const GUEST = SERVICES.filter((s) => GUEST_SLUGS.includes(s.slug));
+const total = Object.values(SUB_SERVICES).flat().length;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section id="services" class="allow-motion relative bg-obsidian text-ivory pt-20 md:pt-28 lg:pt-32 border-t border-border-gray overflow-hidden">
+  <div aria-hidden="true" class="pointer-events-none absolute -top-40 right-[-10%] size-[42rem] rounded-full bg-crimson/10 blur-[120px]"></div>
+
+  <div class="relative editorial-container">
+    <!-- Header -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+      <div class="lg:col-span-8 space-y-6">
+        <div class="flex flex-wrap items-center gap-3 type-label text-ivory/80">
+          <span>What we do</span><span aria-hidden="true">·</span>
+          <span>{SERVICES.length} Services · {total} Specialities</span>
+        </div>
+        <h2 class="type-section text-ivory">ONE STUDIO. <span class="text-crimson">EVERY WAY TO REMEMBER.</span></h2>
+      </div>
+      <div class="lg:col-span-4 space-y-4">
+        <p class="type-body text-ivory/75">Four services, each with everything it includes. Combine as many as your event needs.</p>
+        <ul class="flex flex-wrap gap-2">
+          {SERVICES.map((s, i) => (
+            <li><a href={`#svc-${s.slug}`} class="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-border-gray px-3.5 text-[13px] text-ivory/75 hover:border-crimson hover:text-ivory">{s.name}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Core services (dark) -->
+    <div class="mt-14 md:mt-20 space-y-20 md:space-y-28">
+      {CORE.map((s) => <ServiceBlock s={s} n={SERVICES.indexOf(s) + 1} total={SERVICES.length} />)}
+    </div>
+  </div>
+
+  <!-- Guest experiences (ivory band) -->
+  <div id="guest-experiences" class="relative mt-24 md:mt-32 bg-ivory text-obsidian py-20 md:py-28 scroll-mt-8">
+    <div class="editorial-container">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12 md:mb-16">
+        <div class="lg:col-span-8 space-y-5">
+          <p class="type-label text-ivory-muted">Guest experiences</p>
+          <h2 class="type-section text-obsidian">GUESTS BECOME <span class="text-crimson">PART OF THE STORY.</span></h2>
+        </div>
+        <p class="lg:col-span-4 type-body text-obsidian/75">Photo booths and slow-motion video your guests play with all night, and take home as keepsakes.</p>
+      </div>
+      <div class="space-y-20 md:space-y-28">
+        {GUEST.map((s) => <ServiceBlock s={s} n={SERVICES.indexOf(s) + 1} total={SERVICES.length} light />)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Cards rise in when their block enters the viewport. Visible by default (no JS / reduced motion). */
+  .svc-ready [data-svc-block] .svc-in { opacity: 0; transform: translateY(14px); }
+  .svc-ready [data-svc-block].is-in .svc-in { animation: svc-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+  @keyframes svc-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .svc-ready [data-svc-block] .svc-in { opacity: 1; transform: none; animation: none !important; }
+  }
+</style>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const sec = document.getElementById('services');
+    sec?.classList.add('svc-ready');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('[data-svc-block]').forEach((b) => io.observe(b));
+  }
+</script>

@@ -1,92 +1,254 @@
 ---
+// One page per main service: hero, sub-service journey, process, films, projects, FAQ, CTA.
 import Site from '../../layouts/Site.astro';
-import Media from '../../components/Media.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import Film from '../../components/Film.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import { SERVICES, type Service } from '../../data/services';
+import { SUB_SERVICES, subThumb } from '../../data/subServices';
 import { projectsByService } from '../../data/projects';
+import { SITE } from '../../data/site';
+import MEDIA from '../../data/media.json';
 import { ASSET_MANIFEST as A } from '../../original/config/assets';
 
 export function getStaticPaths() {
   return SERVICES.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
 }
 const { service: s } = Astro.props as { service: Service };
+const M = MEDIA as Record<string, { src: string; sm: string; width: number; height: number }>;
+const pad = (n: number) => String(n).padStart(2, '0');
 const idx = SERVICES.findIndex((x) => x.slug === s.slug);
-const n = String(idx + 1).padStart(2, '0');
-const next = SERVICES[(idx + 1) % SERVICES.length];
+const n = pad(idx + 1);
+const subs = (SUB_SERVICES[s.slug] ?? []).map((x, i) => ({ ...x, n: pad(i + 1), id: `${s.slug}-${i + 1}`, img: subThumb(x) }));
 const projects = projectsByService(s.slug);
-const others = SERVICES.filter((x) => x.slug !== s.slug);
 const films = projects.filter((p) => p.films.length).slice(0, 4).map((p) => ({ id: p.films[0], title: p.title }));
-const schema = { '@context': 'https://schema.org', '@type': 'Service', name: s.name, description: s.summary, provider: { '@type': 'ProfessionalService', name: 'MO7Events' }, areaServed: 'Marrakech' };
+const others = SERVICES.filter((x) => x.slug !== s.slug);
+const book = `/contact/?service=${encodeURIComponent(s.name)}`;
+
+const faqs = [
+  { q: `Do you offer ${s.name.toLowerCase()} outside Marrakech?`, a: 'Yes. We are based in Marrakech and work in every city across Morocco and worldwide. Travel is planned with you when we prepare the quote.' },
+  { q: 'Can I combine several services?', a: 'Yes. Photography, film, event planning and our booths are designed to work together, with one team and one plan for your event.' },
+  { q: 'How do I get a quote?', a: `Send us your date, venue and guest count through the contact form or WhatsApp (${SITE.phone}). We reply with a proposal for your event.` },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.name,
+  description: s.summary,
+  provider: { '@type': 'ProfessionalService', name: 'MO7Events' },
+  areaServed: ['Morocco', 'Worldwide'],
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: s.name, itemListElement: subs.map((x) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: x.name, description: x.desc } })) },
+};
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
-<Site title={s.name} description={`${s.name} in Marrakech by MO7Events. ${s.summary}`} schema={schema}>
-  <section class="bg-obsidian pt-16 md:pt-24 pb-14">
-    <div class="editorial-container space-y-8">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-3 type-label text-stone">
-        <a href="/services/" class="hover:text-ivory">Services</a><span aria-hidden="true">·</span><span class="text-crimson">{n}</span><span class="text-ivory/80">{s.tagline}</span>
+<Site title={s.name} description={`${s.name} in Morocco and worldwide by MO7Events: ${subs.map((x) => x.name).join(', ')}.`} schema={schema}>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <!-- 1. Hero -->
+  <section class="relative min-h-[88svh] flex items-end overflow-hidden bg-obsidian">
+    <img src={A[s.assetKey].src} alt={A[s.assetKey].alt} fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/70 to-obsidian/20"></div>
+    <div class="relative editorial-container w-full pb-12 md:pb-16 pt-28">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-3 type-label text-ivory/70">
+        <a href="/" class="hover:text-ivory">Home</a><span aria-hidden="true">/</span>
+        <a href="/services/" class="hover:text-ivory">Services</a><span aria-hidden="true">/</span>
+        <span class="text-ivory" aria-current="page">{s.name}</span>
       </nav>
-      <h1 class="type-hero text-ivory">{s.name.toUpperCase()}</h1>
-      <p class="type-body text-ivory/80 max-w-2xl">{s.summary}</p>
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-8 space-y-6">
+          <p class="flex items-center gap-3 type-label text-ivory/85"><span class="text-crimson">{n} / {pad(SERVICES.length)}</span><span aria-hidden="true">·</span>{s.tagline}</p>
+          <h1 class="type-hero text-ivory">{s.name.toUpperCase()}</h1>
+          <p class="type-body text-ivory/85 max-w-2xl">{s.summary}</p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href={book} class="inline-flex min-h-[48px] items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-burgundy">Book {s.name} →</a>
+            <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[48px] items-center gap-2 border border-ivory/40 bg-obsidian/30 backdrop-blur-sm text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:border-ivory">WhatsApp</a>
+          </div>
+        </div>
+        <dl class="lg:col-span-4 grid grid-cols-3 gap-4 border-t border-ivory/20 pt-5">
+          <div><dt class="type-label text-ivory/60">Included</dt><dd class="font-display text-3xl font-semibold text-ivory mt-1">{subs.length}</dd></div>
+          <div><dt class="type-label text-ivory/60">Projects</dt><dd class="font-display text-3xl font-semibold text-ivory mt-1">{projects.length}</dd></div>
+          <div><dt class="type-label text-ivory/60">Films</dt><dd class="font-display text-3xl font-semibold text-ivory mt-1">{films.length}</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
-  <section class="bg-obsidian">
+  <!-- 2. Sticky index of sub-services -->
+  <nav aria-label={`${s.name} includes`} class="sticky top-[60px] z-30 bg-obsidian/90 backdrop-blur-md border-y border-border-gray">
+    <div class="editorial-container flex items-center gap-6">
+      <span class="hidden md:inline type-label text-stone shrink-0">Included</span>
+      <ol id="sub-nav" class="flex gap-5 overflow-x-auto py-3.5 [scrollbar-width:none]">
+        {subs.map((x) => (
+          <li class="shrink-0"><a href={`#${x.id}`} data-sub-link={x.id} class="type-label text-stone hover:text-ivory inline-flex min-h-[32px] items-center gap-2 border-b-2 border-transparent pb-1 aria-[current=true]:text-ivory aria-[current=true]:border-crimson"><span class="text-crimson">{x.n}</span>{x.name}</a></li>
+        ))}
+      </ol>
+      <a href={book} class="ml-auto hidden lg:inline-flex shrink-0 min-h-[36px] items-center bg-crimson text-ivory text-[11px] font-semibold tracking-[0.12em] uppercase px-4 rounded-[2px] hover:bg-burgundy">Book</a>
+    </div>
+  </nav>
+
+  <!-- 3. Intro -->
+  <section class="bg-ivory text-obsidian py-20 md:py-28">
+    <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <p class="lg:col-span-3 type-label text-ivory-muted">The Service</p>
+      <div class="lg:col-span-9 space-y-6">
+        {s.body.map((para, i) => <p class:list={['font-display leading-snug text-obsidian', i === 0 ? 'text-3xl md:text-4xl font-medium' : 'text-xl md:text-2xl text-obsidian/75']}>{para}</p>)}
+        <p class="type-label text-ivory-muted pt-4">Ideal for · {s.idealFor.join(' · ')}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Sub-services: compact grid so every speciality is visible at a glance -->
+  <section class="allow-motion bg-obsidian text-ivory py-20 md:py-24" aria-labelledby="included-title">
     <div class="editorial-container">
-      <Media src={A[s.assetKey].src} alt={A[s.assetKey].alt} label={`${n} · ${s.name}`} class="aspect-[21/9] border border-border-gray" eager />
+      <div class="flex flex-wrap items-end justify-between gap-6 pb-10 border-b border-border-gray">
+        <div class="space-y-3">
+          <p class="type-label text-stone">{subs.length} specialities · {s.name}</p>
+          <h2 id="included-title" class="type-section text-ivory">WHAT'S <span class="text-crimson">INCLUDED.</span></h2>
+        </div>
+        <a href={book} class="inline-flex min-h-[44px] items-center gap-2 border border-ivory/35 text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 py-3 rounded-[2px] hover:border-ivory">Build my package →</a>
+      </div>
+
+      <ul class="mt-10 grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+        {subs.map((x) => (
+          <li id={x.id} data-sub class="sub-row scroll-mt-20 group relative flex flex-col overflow-hidden rounded-[6px] border border-border-gray bg-charcoal transition-colors duration-300 hover:border-ivory/35">
+            <div class="relative aspect-[4/3] overflow-hidden bg-obsidian">
+              {x.img ? (
+                <img src={x.img.sm} alt={`${x.name}, ${s.name} by MO7Events`} loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+              ) : (
+                <div aria-hidden="true" class="grid h-full w-full place-items-center bg-gradient-to-br from-burgundy/60 via-charcoal to-obsidian">
+                  <span class="font-display font-semibold text-7xl text-ivory/15 tabular-nums">{x.n}</span>
+                </div>
+              )}
+              <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent"></div>
+              {x.img?.isVideo && <span aria-hidden="true" class="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-crimson text-ivory text-xs shadow-lg">▶</span>}
+            </div>
+            <div class="flex flex-1 flex-col gap-2 p-5">
+              <h3 class="font-display text-xl font-medium leading-tight text-ivory"><a href={`/services/${s.slug}/${x.slug}/`} class="after:absolute after:inset-0 hover:text-crimson focus-visible:outline-2 focus-visible:outline-crimson">{x.name}</a></h3>
+              <p class="text-sm leading-relaxed text-ivory/70 line-clamp-2">{x.desc}</p>
+              <a href={`${book}&topic=${encodeURIComponent(x.name)}`} class="relative z-10 mt-auto pt-3 inline-flex min-h-[44px] items-center gap-2 type-label text-ivory hover:text-crimson">
+                Enquire <span aria-hidden="true" class="transition-transform duration-300 group-hover:translate-x-1">→</span><span class="sr-only">about {x.name}</span>
+              </a>
+            </div>
+            <span aria-hidden="true" class="block h-[2px] w-0 bg-crimson transition-all duration-500 group-hover:w-full"></span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <section class="bg-ivory text-obsidian py-20 md:py-28 mt-20">
-    <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-6 space-y-6">
-        <p class="type-label text-ivory-muted">The Service</p>
-        {s.body.map((para) => <p class="font-display text-2xl md:text-3xl leading-snug text-obsidian">{para}</p>)}
-      </div>
-      <div class="lg:col-span-5 lg:col-start-8 space-y-10">
-        <div>
-          <h2 class="type-label text-ivory-muted">Included</h2>
-          <ul class="mt-4 border-t border-ivory-border">
-            {s.includes.map((x) => <li class="border-b border-ivory-border py-3.5 text-sm font-medium">{x}</li>)}
-          </ul>
-        </div>
-        <div>
-          <h2 class="type-label text-ivory-muted">Ideal For</h2>
-          <p class="mt-3 text-sm font-medium">{s.idealFor.join(' · ')}</p>
-        </div>
-        <a href={`/contact/?service=${encodeURIComponent(s.name)}`} class="inline-flex items-center gap-2 bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-6 py-3.5 rounded-[2px] hover:bg-burgundy">Book {s.name} →</a>
-      </div>
+  <!-- 5. Process -->
+  <section class="bg-charcoal text-ivory py-20 md:py-28 border-y border-border-gray">
+    <div class="editorial-container space-y-12">
+      <h2 class="type-section text-ivory">HOW IT <span class="text-crimson">WORKS.</span></h2>
+      <ol class="grid grid-cols-1 md:grid-cols-3 gap-px bg-border-gray border border-border-gray rounded-[6px] overflow-hidden">
+        {[
+          ['Brief', 'Tell us your date, venue, guest count and what matters most. We reply with a proposal.'],
+          ['Plan', 'We scout the venue, align the timeline with your planners and prepare every setup.'],
+          ['Deliver', 'Our team works discreetly on the day, then delivers edited photos, films and booth archives.'],
+        ].map(([t, d], i) => (
+          <li class="bg-charcoal p-7 md:p-9 space-y-4">
+            <span class="font-display font-semibold text-5xl text-crimson tabular-nums">{pad(i + 1)}</span>
+            <h3 class="font-display text-2xl font-medium text-ivory">{t}</h3>
+            <p class="text-sm leading-relaxed text-ivory/70">{d}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  {projects.length > 0 && (
-    <section class="bg-obsidian py-20 md:py-28">
+  <!-- 6. Films + projects -->
+  {(films.length > 0 || projects.length > 0) && (
+    <section class="bg-obsidian text-ivory py-20 md:py-28">
       <div class="editorial-container space-y-12">
-        <h2 class="type-section text-ivory">SELECTED <span class="text-crimson">MOMENTS.</span></h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {projects.map((p) => <ProjectCard project={p} />)}
+        <div class="flex flex-wrap items-end justify-between gap-6">
+          <h2 class="type-section text-ivory">IN <span class="text-crimson">ACTION.</span></h2>
+          <a href="/portfolio/" class="type-label text-stone hover:text-ivory">Full portfolio →</a>
         </div>
         {films.length > 0 && (
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 items-start pt-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 items-start">
             {films.map((f) => <Film id={f.id} title={f.title} />)}
+          </div>
+        )}
+        {projects.length > 0 && (
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 pt-4">
+            {projects.slice(0, 6).map((p) => <ProjectCard project={p} />)}
           </div>
         )}
       </div>
     </section>
   )}
 
-  <section class="bg-obsidian py-16 border-t border-border-gray">
-    <div class="editorial-container space-y-6">
-      <p class="type-label text-stone">Combine With</p>
-      <div class="flex flex-wrap gap-3">
-        {others.map((o) => <a href={`/services/${o.slug}/`} class="inline-flex border border-border-gray px-4 py-2.5 rounded-[2px] text-sm text-ivory/85 hover:border-crimson hover:text-ivory">{o.name}</a>)}
+  <!-- 7. FAQ -->
+  <section class="bg-ivory text-obsidian py-20 md:py-28">
+    <div class="editorial-container grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <h2 class="lg:col-span-4 type-section text-obsidian">GOOD TO <span class="text-crimson">KNOW.</span></h2>
+      <div class="lg:col-span-8 border-t border-ivory-border">
+        {faqs.map((f) => (
+          <details class="group border-b border-ivory-border">
+            <summary class="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-xl text-obsidian [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full border border-obsidian/20 text-obsidian group-open:rotate-45 group-open:bg-crimson group-open:border-crimson group-open:text-ivory">+</span>
+            </summary>
+            <p class="pb-6 pr-12 type-body text-obsidian/75">{f.a}</p>
+          </details>
+        ))}
       </div>
-      <a href={`/services/${next.slug}/`} class="group flex items-baseline justify-between gap-6 border-t border-border-gray pt-10 mt-10">
-        <span class="type-label text-stone">Next Service</span>
-        <span class="type-service text-ivory group-hover:text-crimson">{next.name.toUpperCase()} →</span>
-      </a>
     </div>
   </section>
 
-  <ContactCta />
+  <!-- 8. Other services -->
+  <section class="bg-obsidian text-ivory py-20 md:py-28 border-t border-border-gray">
+    <div class="editorial-container space-y-10">
+      <p class="type-label text-stone">Other services</p>
+      <ul class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {others.map((o) => (
+          <li>
+            <a href={`/services/${o.slug}/`} class="group relative block aspect-[4/5] overflow-hidden rounded-[6px] border border-border-gray">
+              <img src={A[o.assetKey].src} alt={A[o.assetKey].alt} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent"></div>
+              <div class="absolute inset-x-0 bottom-0 p-6 space-y-2">
+                <p class="type-label text-crimson">{pad(SERVICES.indexOf(o) + 1)} · {o.tagline}</p>
+                <p class="font-display text-2xl font-semibold text-ivory group-hover:text-crimson">{o.name} →</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <ContactCta lead={`READY TO BOOK ${s.name.toUpperCase()}?`} accent="LET'S TALK." />
+
+  <!-- Mobile sticky book bar -->
+  <div class="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border-gray bg-obsidian/95 backdrop-blur-md px-4 py-3 flex items-center gap-3">
+    <span class="flex-1 truncate type-label text-ivory/80">{s.name}</span>
+    <a href={book} class="inline-flex min-h-[44px] items-center bg-crimson text-ivory text-xs font-semibold tracking-[0.12em] uppercase px-5 rounded-[2px]">Book</a>
+  </div>
+  <div class="lg:hidden h-[68px]" aria-hidden="true"></div>
+
+  <style>
+    .js-sub .sub-row { opacity: 0; transform: translateY(16px); transition: opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1); }
+    .js-sub .sub-row.is-in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .js-sub .sub-row { opacity: 1; transform: none; transition: none; } }
+  </style>
+
+  <script>
+    const rows = document.querySelectorAll('[data-sub]');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      document.documentElement.classList.add('js-sub');
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+      rows.forEach((r) => io.observe(r));
+    }
+    // Highlight the sub-service in view in the sticky index (horizontal scroll only).
+    const nav = document.getElementById('sub-nav');
+    const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-sub-link]')].map((a) => [a.dataset.subLink, a]));
+    const spy = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => a.removeAttribute('aria-current'));
+      const a = links.get(e.target.id);
+      if (a && nav) { a.setAttribute('aria-current', 'true'); const li = a.parentElement as HTMLElement; nav.scrollTo({ left: li.offsetLeft - nav.clientWidth / 2 + li.clientWidth / 2, behavior: 'smooth' }); }
+    }), { rootMargin: '-45% 0px -50% 0px' });
+    rows.forEach((r) => spy.observe(r));
+  </script>
 </Site>

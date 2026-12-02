@@ -25,23 +25,38 @@
     background-color: #09090A;
     color: #F3F0EB;
     font-family: "Manrope Variable", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
+    scroll-padding-top: 72px; /* keeps anchored sections clear of the sticky nav */
   }
 
   body {
     background-color: #09090A;
     color: #F3F0EB;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  *,
-  *::before,
-  *::after {
+  /* Original site keeps motion off, except inside `.allow-motion` blocks (services chapters). */
+  *:not(.allow-motion, .allow-motion *),
+  *:not(.allow-motion, .allow-motion *)::before,
+  *:not(.allow-motion, .allow-motion *)::after {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Services chapters: staggered reveal. Visible by default without JS or with reduced motion. */
+.js-reveal .reveal-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.js-reveal .reveal-item.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal .reveal-item { opacity: 1; transform: none; transition: none; }
+  .allow-motion * { transition: none !important; }
 }
 
 /* Fluid Editorial Typography Scale */
