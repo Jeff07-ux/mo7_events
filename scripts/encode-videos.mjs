@@ -12,7 +12,9 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // Hero loop source and window (seconds). Some reels hold landscape footage rotated
 // inside a vertical frame; `rotate` turns it upright (ffmpeg transpose: 1 = 90° cw, 2 = 90° ccw).
-const HERO = { id: '1716178140011233', start: 20, length: 12 };
+// `crop` removes the black letterbox bars baked into the source (applied before rotation,
+// so in the raw portrait frame the bars sit left and right; found with ffmpeg cropdetect).
+const HERO = { id: '1716178140011233', start: 20, length: 12, crop: 'crop=916:1920:82:0' };
 const ROTATE = JSON.parse(fs.readFileSync(path.resolve('scripts/video-rotate.json'), 'utf8'));
 
 const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' });
@@ -48,7 +50,7 @@ for (const f of files) {
 
 const heroSrc = files.find((f) => f.includes(HERO.id));
 if (heroSrc) {
-  ff(['-ss', String(HERO.start), '-t', String(HERO.length), '-i', path.join(RAW, heroSrc), '-an', '-vf', vf(HERO.id, "scale='if(gt(iw,ih),1280,720)':-2"), '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(OUT, 'hero.mp4')]);
+  ff(['-ss', String(HERO.start), '-t', String(HERO.length), '-i', path.join(RAW, heroSrc), '-an', '-vf', [HERO.crop, vf(HERO.id, "scale='if(gt(iw,ih),1280,720)':-2")].filter(Boolean).join(','), '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(OUT, 'hero.mp4')]);
 }
 
 // Short silent preview loops for homepage reel cards: 6 s from ~30% in, 360p, ~200 KB each.
