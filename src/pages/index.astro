@@ -35,10 +35,11 @@ import QuietMotion from "../components/QuietMotion.astro";
       <div class="editorial-container flex items-center justify-between gap-8 py-3">
         <!-- Zone 1: Wordmark -->
         <a
-          href="#home"
+          href="/"
+          data-logo-top
           class="font-display font-semibold text-[1.35rem] md:text-[1.45rem] tracking-tight text-ivory whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-crimson"
         >
-          MO7<span class="font-light text-crimson">Events</span>
+          <img src="/media/logo-mo7events-nav.webp" alt="MO7Events" width="598" height="96" fetchpriority="high" decoding="async" class="h-5 md:h-6 w-auto" />
         </a>
 
         <!-- Zone 2: Desktop Navigation Links -->
@@ -122,7 +123,7 @@ import QuietMotion from "../components/QuietMotion.astro";
           <!-- Hero film loop (muted). Paused for reduced-motion visitors; the image stays as poster. -->
           <video
             id="hero-video"
-            class="absolute inset-0 w-full h-full object-cover object-center"
+            class="absolute inset-0 w-full h-full object-cover object-center [filter:brightness(1.18)_contrast(1.05)_saturate(1.08)]"
             autoplay
             muted
             loop
@@ -140,7 +141,7 @@ import QuietMotion from "../components/QuietMotion.astro";
           <div
             aria-hidden="true"
             class="absolute inset-0"
-            style="background: linear-gradient(180deg, rgba(9,9,10,0.62) 0%, rgba(9,9,10,0.34) 42%, rgba(9,9,10,0.88) 88%, #09090A 100%);"
+            style="background: linear-gradient(90deg, rgba(9,9,10,0.55) 0%, rgba(9,9,10,0.15) 55%, transparent 80%), linear-gradient(180deg, rgba(9,9,10,0.35) 0%, rgba(9,9,10,0) 18%, rgba(9,9,10,0) 50%, rgba(9,9,10,0.7) 85%, #09090A 100%);"
           ></div>
         </div>
 
@@ -686,6 +687,13 @@ import QuietMotion from "../components/QuietMotion.astro";
       import "../original/main.ts";
       import { warmMedia } from "../scripts/warm-media";
       warmMedia();
+      // Logo: on the homepage, glide back to the top instead of reloading.
+      document.querySelector<HTMLAnchorElement>("[data-logo-top]")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        history.replaceState(null, "", "/");
+      });
       // Compact fixed nav: transparent over the hero, solid once the page scrolls.
       const nav = document.querySelector<HTMLElement>("[data-nav]");
       const setNav = () => nav?.setAttribute("data-scrolled", String(scrollY > 40));
